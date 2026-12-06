@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bank of England housing replications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+<style>
+  /* The overview: one panel per replication, oldest first */
+  .studies { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .study { background: var(--surface); padding: 22px 24px; display: grid; gap: 10px; min-width: 0; }
+  .study h3 a { color: var(--ink); text-decoration: none; }
+  .study h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .study .source { font-family: var(--font-data); font-size: 0.78rem; letter-spacing: 0.03em; color: var(--muted); }
+  .study dl { margin: 0; display: grid; grid-template-columns: minmax(110px, 150px) 1fr; gap: 6px 16px; font-size: 0.95rem; }
+  .study dt { font-weight: 600; color: var(--muted); }
+  .study dd { margin: 0; min-width: 0; }
+  @media (max-width: 560px) {
+    .study { padding: 18px 16px; }
+    .study dl { grid-template-columns: 1fr; gap: 2px; }
+    .study dd + dt { margin-top: 8px; }
+  }
+  td.l { white-space: normal; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replications · Christopher Beech</p>
+    <h1>Six Bank of England studies of the housing market, replicated</h1>
+    <div class="prose">
+      <p class="lede">Five posts from <a href="https://bankunderground.co.uk/">Bank Underground</a>, the Bank of England staff blog, and one Staff Working Paper, each re-run independently on public data and, where the data allow, extended to September 2026. Where it fits, each is fitted twice: to the original’s own measure, and to that of the travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, the median price per square metre including stamp duty of 24.7 million sales in England and Wales matched to Energy Performance Certificates. Each page compares its results with the original’s, takes them beyond the original’s data, and asks how they relate to the wave, in which the fastest relative growth starts in the highest-priced homes and moves down the price distribution.</p>
+    </div>
+    <p class="disclaimer">Independent replications, not produced by or affiliated with the Bank of England or the authors of the originals. Views in Bank Underground posts and Staff Working Papers are their authors’ own. The data run to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete.</p>
+  </header>
+
+  <section aria-labelledby="studies-h">
+    <h2 id="studies-h">The six replications, oldest original first</h2>
+    <ol class="studies">
+      <li class="study">
+        <p class="source">Bank Underground · 20 January 2017 · Philippe Bracke and Silvana Tenreyro · <a href="https://bankunderground.co.uk/2017/01/20/history-dependence-in-the-housing-market/">original</a></p>
+        <h3><a href="History%20dependence%20in%20the%20housing%20market/index.html">History dependence in the housing market</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>Owners who bought when local prices were high sell for more and sell less often.</dd>
+          <dt>The replication</dt>
+          <dd>On an independent sample of 6.1 million repeat sales to 2014, owners facing a loss of 15–25% hold out for 2.5% more, as in the post (+2.4%), and sell less often. The discount at gains of 45–55% is a quarter of the post’s.</dd>
+          <dt>The wave</dt>
+          <dd>Compared only with places of similar price, most of the price premium for losses goes: much of it came from comparing places at different points in the cycle.</dd>
+        </dl>
+      </li>
+      <li class="study">
+        <p class="source">Staff Working Paper 976 · April 2022 · Adrian Carro, Marc Hinterschweiger, Arzu Uluc and J. Doyne Farmer · <a href="https://www.bankofengland.co.uk/working-paper/2022/heterogeneous-effects-and-spillovers-of-macroprudential-policy-in-model-of-uk-housing-market">original</a></p>
+        <h3><a href="Agent-based%20model%20of%20the%20UK%20housing%20market/index.html">An agent-based model of the UK housing market</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>A model of 10,000 households who earn, save, rent, buy, sell, borrow and invest in buy-to-let, used to test two mortgage policies.</dd>
+          <dt>The replication</dt>
+          <dd>Rebuilt in R, it matches the paper’s tables to within 1.7% and the authors’ own program to within 1.4%. The program has a bug: a rounding error decides which investors can buy.</dd>
+          <dt>The wave</dt>
+          <dd>The model has a travelling wave, but in its booms the wave moves up the market, not down.</dd>
+        </dl>
+      </li>
+      <li class="study">
+        <p class="source">Bank Underground · 27 June 2023 · Danny Walker · <a href="https://bankunderground.co.uk/2023/06/27/how-house-prices-respond-to-interest-rates-depends-on-where-they-are-in-the-country/">original</a></p>
+        <h3><a href="How%20house%20prices%20respond%20to%20interest%20rates/index.html">How house prices respond to interest rates depends on where they are in the country</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>A surprise rise in interest rates lowers house prices most in London and the South East, where planning is tightest.</dd>
+          <dt>The replication</dt>
+          <dd>Asked of ten price deciles instead of the map, the lowest-priced homes fall furthest behind the highest-priced in every variant checked. How far prices fall on average rests on one quarter, 2009 Q1, when quantitative easing began.</dd>
+          <dt>The wave</dt>
+          <dd>What survives every check is relative, like the wave: after a tightening surprise, the lowest-priced homes do worse than the highest-priced.</dd>
+        </dl>
+      </li>
+      <li class="study">
+        <p class="source">Bank Underground · 13 November 2025 · Arno Hantzsche and Harriet Jeanes · <a href="https://bankunderground.co.uk/2025/11/13/the-keys-to-house-price-growth/">original</a></p>
+        <h3><a href="The%20keys%20to%20house%20price%20growth/index.html">The keys to house price growth</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>The Bank staff’s error-correction model splits real house price growth into the parts due to real income, housing supply, mortgage rates and a residual.</dd>
+          <dt>The replication</dt>
+          <dd>Rebuilt from public data, it matches the post’s charts: higher mortgage rates took 8.6% off real house prices from 2021 Q3 to 2025 Q1 (the post: 8.7%). Mortgage approvals, the credit term the post’s model leaves out, take most of the 2008–09 crash out of the residual.</dd>
+          <dt>The wave</dt>
+          <dd>Fitted to each price decile, the national drivers explain 8% of the variance of relative growth between them. The wave stays in the residuals.</dd>
+        </dl>
+      </li>
+      <li class="study">
+        <p class="source">Bank Underground · 24 September 2026 · Tihana Škrinjarić · <a href="https://bankunderground.co.uk/2026/09/24/a-new-framework-for-monitoring-risks-in-the-uk-housing-market/">original</a></p>
+        <h3><a href="A%20new%20framework%20for%20monitoring%20risks%20in%20the%20UK%20housing%20market/index.html">A new framework for monitoring risks in the UK housing market</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>The Bank’s house price-at-risk model: quantile regressions on thirteen macro-financial predictors, whose 5th percentile measures the risk of a large fall.</dd>
+          <dt>The replication</dt>
+          <dd>Rising mortgage rates drive the downside risk, more strongly than in the post, and the tail risk in the year to 2009 Q2 is matched (−17.2% against the post’s −18.2%). Exuberance, the post’s largest coefficient, drops out. Beyond the post’s data, a fall in the year to 2027 Q1 is close to even odds (47%).</dd>
+          <dt>The wave</dt>
+          <dd>National predictors set how large a fall could be, not the order in which parts of the market turn. Across the price deciles, mortgage rates hit the middle hardest.</dd>
+        </dl>
+      </li>
+      <li class="study">
+        <p class="source">Bank Underground · 12 November 2026 · Eugenio Sanchez Pelayo and Gary Harper · <a href="https://bankunderground.co.uk/2026/11/12/house-prices-after-the-pandemic-what-persisted-and-what-changed/">original</a></p>
+        <h3><a href="House%20prices%20after%20the%20pandemic/index.html">House prices after the pandemic: what persisted and what changed</a></h3>
+        <dl>
+          <dt>The original</dt>
+          <dd>Monthly hedonic regressions on Land Registry sales matched to Energy Performance Certificates.</dd>
+          <dt>The replication</dt>
+          <dd>The premium for houses over flats persisted and kept rising, regions caught up with London from 2016, and the 2023–24 fall came from the mix of sales. Beyond the post’s data, London flats fell 5.1%, like for like, in the year to September 2026.</dd>
+          <dt>The wave</dt>
+          <dd>London’s relative weakness, which predates the pandemic, is what the wave predicts: the most expensive region grows fastest early in a cycle and falls behind once the wave has moved below it.</dd>
+        </dl>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="folders-h">
+    <h2 id="folders-h">What each folder holds</h2>
+    <dl class="method">
+      <dt><code>index.html</code></dt>
+      <dd>The page: the replication against the original, beyond the original’s data, the link to the travelling wave paper, and checks and caveats.</dd>
+      <dt>The R script</dt>
+      <dd>Named after the original. Its header lists the data it reads and where they come from, every choice that departs from the original, and the outputs.</dd>
+      <dt><code>Figures</code></dt>
+      <dd>The figures the script saves and the page shows, 2400 × 1736 px like those of the travelling wave paper.</dd>
+      <dt>The model</dt>
+      <dd>Beside the agent-based model’s script, the R version of the model, <code>abm_data.R</code> and <code>abm_model.R</code>, with the MIT licence of the program it translates.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="running-h">
+    <div class="head">
+      <h2 id="running-h">Running the scripts</h2>
+      <p>The data are not included, since they belong to others. Each script’s header lists what it reads and where it comes from, and a script expects its own data in a <code>Data</code> folder beside it. The keys script also reads the post’s two chart images, which it expects in a <code>Post charts</code> folder beside it as <code>Chart-1-1.png</code> and <code>Chart-2-1.png</code>.</p>
+      <p>Source a script from a fresh R session. Each starts with <code>setwd()</code> to the folder of the travelling wave paper’s code, which it needs: it takes the paper’s chart theme from <code>Main analysis.R</code>, and its sales from <code>Data/pp-stampduty-psqm.csv</code>, which the paper’s pipeline builds from the Price Paid Data and Energy Performance Certificates. Point that line at your own copy.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Time and memory for each script</caption>
+        <thead>
+          <tr><th>Replication</th><th class="l">Time</th><th>Memory</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="l">History dependence in the housing market</td><td class="l">about 18 minutes</td><td class="n">18 GB</td></tr>
+          <tr><td class="l">An agent-based model of the UK housing market</td><td class="l">about an hour and a quarter on 8 cores the first time, then about half a minute</td><td></td></tr>
+          <tr><td class="l">How house prices respond to interest rates</td><td class="l">about 10 seconds</td><td class="n">6 GB</td></tr>
+          <tr><td class="l">The keys to house price growth</td><td class="l">about 20 seconds</td><td class="n">9 GB</td></tr>
+          <tr><td class="l">A new framework for monitoring risks in the UK housing market</td><td class="l">about 2 minutes</td><td class="n">7 GB</td></tr>
+          <tr><td class="l">House prices after the pandemic</td><td class="l">about 2 minutes</td><td class="n">10 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Anthropic’s Claude wrote the six replications, their pages and this overview under the author’s direction.</p>
+    <p>The travelling wave paper and its code: <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">Housing-Cycle-Travelling-Wave</a>.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>. The R version of the agent-based model is a translation of MIT-licensed code. That licence, with its copyright notice, is in the same folder as the R version.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>
+      Contains Bank of England data © Copyright of the Governor and Company of the Bank of England, licensed under the Open Government Licence v3.0.<br>
+      Contains public sector information from the Ministry of Housing, Communities and Local Government (Live Table 101 and the Help to Buy statistics) licensed under the Open Government Licence v3.0.<br>
+      Source: OECD, ECB Data Portal, BIS and Federal Reserve Bank of St. Louis (FRED); Economic Policy Uncertainty index by Baker, Bloom and Davis.<br>
+      Monetary policy surprises: Braun, Miranda-Agrippino and Saha, UK Monetary Policy Event-Study Database, Bank of England.</p>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
