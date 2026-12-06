@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The keys to house price growth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+<style>
+  /* Six findings: three to a row */
+  .finding { flex-basis: 280px; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank Underground post of 13 November 2025</p>
+    <h1>The keys to house price growth</h1>
+    <div class="prose">
+      <p class="lede">The <a href="https://bankunderground.co.uk/2025/11/13/the-keys-to-house-price-growth/">Bank Underground post of this title</a>, by Arno Hantzsche and Harriet Jeanes, sets out the Bank of England staff’s error-correction model of UK house prices. It splits real house price growth into the parts due to real income, housing supply, mortgage rates and a residual. This page rebuilds the model from public data: the ONS national accounts, the Bank’s interest rates, the UK dwelling stock and the UK House Price Index. It fits the model on the post’s 1991–2023 sample and compares it with the post’s two charts, read off pixel by pixel. It then fits the same model to the price per square metre including stamp duty of the travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, and adds the credit term that the post’s model leaves out. Last, it fits the model to each of the travelling wave paper’s price deciles.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England. The post names no data and gives no coefficients. Its values here are read off its charts, to about ±0.2 percentage points. The ONS data run to 2026 Q2 and the house price data to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">0.93</div>
+        <p class="label">Chart 1 replicates</p>
+        <p>The correlation of the real income bars with the post’s; residual 0.92, mortgage rate 0.74. Income drives the cycle; the residual drives the 2008–09 crash and the race for space.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−8.6%</div>
+        <p class="label">The mortgage-rate drag replicates</p>
+        <p>By 2025 Q1, higher mortgage rates had taken 8.6% off real house prices since 2021 Q3 (the post: 8.7%). The drag peaks at 8.9% in mid-2025, the post’s “nearly 10%”.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−3.2%</div>
+        <p class="label">A 100 bp rise costs about 3% after three years</p>
+        <p>The post says 2.5%, and its own bars imply 2.7% on these data. The 90% band runs from −7.3% to +0.4%, and starting in 1995 rather than 1991 gives −5.2%.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−8.9 → −3.7</div>
+        <p class="label">Credit takes most of the crash out of the residual</p>
+        <p>The 2008–09 residual, in points of annual growth, once mortgage approvals enter the model. Approvals lead prices, partly because they are dated before completion; prices do not lead approvals. With the number and loan-to-value of new loans in the model, the rate effect after three years shrinks from −5.9% to −0.5% (1998–2023).</p>
+      </div>
+      <div class="finding">
+        <div class="figure">8%</div>
+        <p class="label">The keys do not explain the travelling wave</p>
+        <p>Fitted to each of the travelling wave paper’s price deciles, the national drivers explain 8% of the variance of relative growth between them. The wave stays in the residuals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The post builds on <a href="https://obr.uk/download/working-paper-no-6-forecasting-house-prices/">Auterson (2014), OBR Working Paper No. 6</a>, and describes its own model in words only. The choices below follow that description; where it is silent, the post’s charts decide.</p>
+    </div>
+    <dl class="method">
+      <dt>House prices</dt>
+      <dd>The UK House Price Index for the United Kingdom, quarterly: the ONS’s seasonally adjusted series from 2005, and the quarterly series before it adjusted here (STL). It is deflated by the households’ consumption deflator. Its annual growth matches the line in the post’s Chart 1 with a correlation of 0.990, so this is the post’s measure.</dd>
+      <dt>Drivers</dt>
+      <dd><strong>Real income:</strong> real household disposable income per head. <strong>Wage share:</strong> compensation of employees over gross disposable income. The post’s “Real income” bars are the two together. <strong>Mortgage rate:</strong> the Bank’s effective rate on new mortgages from 2004; before that, the standard variable rate less its 2004 gap of 1.19 points. <strong>Supply:</strong> the UK dwelling stock per head of population.</dd>
+      <dt>Model</dt>
+      <dd>An error-correction model fitted by OLS on 1991 Q1–2023 Q4. The quarterly change in the log real house price depends on last quarter’s levels of the price and the four drivers, this quarter’s change in income and in the mortgage rate, and last quarter’s price growth. That last term is not in the post’s text, but its bars need it (see the next section). The 1997 change of monetary regime is tested as a step in the intercept.
+        <div class="equation">Δp<sub>t</sub> = c + α p<sub>t−1</sub> + β<sub>y</sub> y<sub>t−1</sub> + β<sub>w</sub> w<sub>t−1</sub> + β<sub>r</sub> r<sub>t−1</sub> + β<sub>h</sub> h<sub>t−1</sub> + γ<sub>y</sub> Δy<sub>t</sub> + γ<sub>r</sub> Δr<sub>t</sub> + φ Δp<sub>t−1</sub> + ε<sub>t</sub></div>
+      </dd>
+      <dt>Contributions</dt>
+      <dd>Each driver’s change since 1990 Q4 is passed through the model’s lags; the residual is what remains, including the shocks and the starting gap from equilibrium. Chart 1 shows the contributions to growth on a year earlier, and Chart 2 their change since 2021 Q3. They add up exactly.</dd>
+      <dt>The post’s charts</dt>
+      <dd>Read off its two images pixel by pixel: 121 quarters in Chart 1 and 14 in Chart 2. The bars add up to the post’s lines within 0.23 points on average. Fitting the model’s lags to those bars, with these data, gives the model the post’s bars imply.</dd>
+      <dt>The travelling wave paper’s measure</dt>
+      <dd>The monthly median price per square metre including stamp duty of the 24.7 million EPC-matched sales in England and Wales (the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>), for all sales and for each price decile. It is deflated the same way and fitted from 1995 Q3, as the data start in 1995.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="model-h">
+    <div class="head">
+      <p class="eyebrow">The model</p>
+      <h2 id="model-h">On these data, the post’s model comes out close to what its charts imply</h2>
+      <p class="prose">The post gives no coefficients, but its bars pin them down: each bar is a driver’s history passed through the model’s lags. Fitted to the post’s bars, the model needs last quarter’s house price growth, with a coefficient of about 0.67. It is also the strongest term in the replication (t = 8.7). The replication’s estimates for income, the wage share and the mortgage rate are within about one standard error of the values the bars imply. The supply elasticity is poorly determined. As a step in the intercept, the 1997 regime is insignificant (+0.013, t = 1.5), and it moves the model away from the post’s bars.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Coefficients, 1991 Q1–2023 Q4 (standard errors in brackets)</caption>
+        <thead>
+          <tr><th>Coefficient</th><th>Replication (OLS)</th><th>Implied by the post’s bars</th><th>Implied, with total income</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="4">Long run</th></tr>
+          <tr><td>Real income (elasticity)</td><td class="n">1.91 (0.54)</td><td class="n post">1.66</td><td class="n post">1.46</td></tr>
+          <tr><td>Wage share (elasticity)</td><td class="n">2.55 (0.69)</td><td class="n post">2.30</td><td class="n post">1.93</td></tr>
+          <tr class="key"><td>Mortgage rate (% per point)</td><td class="n">−3.3 (2.4)</td><td class="n post">−2.7</td><td class="n post">−2.3</td></tr>
+          <tr><td>Dwellings per head (elasticity)</td><td class="n">−3.4 (3.2)</td><td class="n post">−0.8</td><td class="n post">−0.8</td></tr>
+          <tr class="group"><th colspan="4">Dynamics</th></tr>
+          <tr><td>Adjustment to equilibrium, a quarter</td><td class="n">−0.082 (0.027)</td><td class="n post">−0.057</td><td class="n post">−0.050</td></tr>
+          <tr><td>Last quarter’s price growth</td><td class="n">0.59 (0.07)</td><td class="n post">0.67</td><td class="n post">0.76</td></tr>
+          <tr><td>Income growth</td><td class="n">0.22 (0.11)</td><td class="n post">0.27</td><td class="n post">0.24</td></tr>
+          <tr><td>Change in the mortgage rate (% per point)</td><td class="n">−0.09 (0.44)</td><td class="n post">−0.47</td><td class="n post">−0.43</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">The model explains 53% of the quarterly variance in growth, with a standard error of 1.4%. There is no sign of residual autocorrelation (Breusch–Godfrey, four lags, p = 0.35). The bounds test for a long-run relationship is inconclusive at 5% (F = 3.52 and t = −3.05, against upper bounds of 4.01 and −3.99); F reaches the 10% bound.</p>
+  </section>
+
+  <section aria-labelledby="c1-h">
+    <div class="head">
+      <p class="eyebrow">Chart 1</p>
+      <h2 id="c1-h">Income drives the cycle and the residual drives the crash, as in the post</h2>
+      <p class="prose">The replication’s decomposition tracks the post’s. Over 121 quarters its bars correlate with the post’s at 0.93 for real income, 0.92 for the residual, 0.74 for the mortgage rate and 0.47 for supply. Real house prices grew 3.3% a year on average in both, and income accounts for 3.6 points of that here and 3.2 in the post. As in the post, the 2008–09 crash is almost all residual, and so is the race for space of 2020–21.</p>
+      <p class="prose">Three differences stand out. Supply takes more off here, −0.8 points a year against −0.1, because its elasticity is larger and imprecise. The mortgage rate pulls less in 2008–09 (−0.4 against −1.5). And the first years differ, because the mortgage rate before 1995 is the standard variable rate shifted by a constant.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20Chart%201.png" width="2400" height="1736" alt="Three panels of stacked quarterly bars from 1995 to 2026: contributions to annual real house price growth from real income (blue), the mortgage rate (orange), supply (green) and a residual (yellow), with real house price growth as a black line. The post's panel and the replication's look alike: blue income bars dominate 1997 to 2007 at up to 15 points, yellow residual bars dominate the 2008 to 2009 crash near minus 18, and orange mortgage-rate bars pull growth down by up to 7 points in 2023 to 2024. The third panel, price per square metre including stamp duty for England and Wales, shows the same pattern from 1996, with larger mortgage-rate bars after 2022.">
+      <figcaption>Contributions to annual real house price growth, in percentage points. Top: the post, read off its Chart 1. Middle: the replication. Bottom: the travelling wave paper’s measure, fitted from 1995 Q3. The dashed line marks the end of the post’s data, 2025 Q1.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Average contributions to annual real house price growth (percentage points)</caption>
+        <thead>
+          <tr><th>Period</th><th>Growth</th><th>Real income</th><th>Supply</th><th>Mortgage rate</th><th>Residual</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="6">1995–2007</th></tr>
+          <tr class="post"><td>Post</td><td class="n">7.6</td><td class="n">6.2</td><td class="n">−0.1</td><td class="n">0.2</td><td class="n">1.1</td></tr>
+          <tr><td>Replication</td><td class="n">7.5</td><td class="n">7.2</td><td class="n">−1.3</td><td class="n">0.6</td><td class="n">1.0</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">8.5</td><td class="n">7.1</td><td class="n">−1.5</td><td class="n">1.7</td><td class="n">1.2</td></tr>
+          <tr class="group"><th colspan="6">2008–09</th></tr>
+          <tr class="post"><td>Post</td><td class="n">−9.3</td><td class="n">0.5</td><td class="n">0.1</td><td class="n">−1.5</td><td class="n">−7.9</td></tr>
+          <tr><td>Replication</td><td class="n">−9.4</td><td class="n">1.4</td><td class="n">−0.6</td><td class="n">−0.4</td><td class="n">−9.8</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">−7.8</td><td class="n">0.7</td><td class="n">−0.8</td><td class="n">−1.4</td><td class="n">−6.3</td></tr>
+          <tr class="group"><th colspan="6">2010–19</th></tr>
+          <tr class="post"><td>Post</td><td class="n">2.0</td><td class="n">0.8</td><td class="n">−0.1</td><td class="n">1.1</td><td class="n">0.0</td></tr>
+          <tr><td>Replication</td><td class="n">2.0</td><td class="n">0.6</td><td class="n">−0.1</td><td class="n">1.1</td><td class="n">0.4</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">1.7</td><td class="n">−0.9</td><td class="n">−0.1</td><td class="n">3.0</td><td class="n">−0.3</td></tr>
+          <tr class="group"><th colspan="6">2020–21</th></tr>
+          <tr class="post"><td>Post</td><td class="n">3.9</td><td class="n">1.5</td><td class="n">−0.7</td><td class="n">0.0</td><td class="n">3.0</td></tr>
+          <tr><td>Replication</td><td class="n">3.7</td><td class="n">3.0</td><td class="n">−2.0</td><td class="n">0.3</td><td class="n">2.4</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">3.5</td><td class="n">2.7</td><td class="n">−2.5</td><td class="n">1.1</td><td class="n">2.2</td></tr>
+          <tr class="group"><th colspan="6">2022 to 2025 Q1</th></tr>
+          <tr class="post"><td>Post</td><td class="n">−2.1</td><td class="n">1.5</td><td class="n">−0.1</td><td class="n">−2.6</td><td class="n">−0.8</td></tr>
+          <tr><td>Replication</td><td class="n">−2.3</td><td class="n">0.1</td><td class="n">−0.2</td><td class="n">−2.4</td><td class="n">0.1</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">−1.9</td><td class="n">1.5</td><td class="n">−0.4</td><td class="n">−5.6</td><td class="n">2.7</td></tr>
+          <tr class="group"><th colspan="6">1995 to 2025 Q1</th></tr>
+          <tr class="post"><td>Post</td><td class="n">3.3</td><td class="n">3.2</td><td class="n">−0.1</td><td class="n">0.1</td><td class="n">0.1</td></tr>
+          <tr class="key"><td>Replication</td><td class="n">3.3</td><td class="n">3.6</td><td class="n">−0.8</td><td class="n">0.4</td><td class="n">0.1</td></tr>
+          <tr><td>£/m² incl. stamp duty (from 1996 Q2)</td><td class="n">3.5</td><td class="n">3.0</td><td class="n">−0.9</td><td class="n">1.1</td><td class="n">0.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c2-h">
+    <div class="head">
+      <p class="eyebrow">Chart 2</p>
+      <h2 id="c2-h">Since 2021 Q3 the mortgage-rate drag matches; the income offset is smaller</h2>
+      <p class="prose">By 2025 Q1, mortgage rates had taken 8.6% off real house prices in the replication and 8.7% in the post. The drag peaks at 8.9% in 2025 Q3, the post’s “nearly 10%”. The replication’s real house price level matches the post’s within 0.1 points to 2022 Q2, then falls further: −6.5% against −5.4% by 2025 Q1, as the house price index and the deflator have been revised since.</p>
+      <p class="prose">The big gap is income. In the post, a recovery in real incomes offsets 5.2 points. Here the offset is 0.7: in today’s ONS data, real income per head fell in 2022–23 and was only 0.9% above its 2021 Q3 level by 2025 Q1. It contributes −2.6, while a rising wage share contributes +3.3. Total real income rose 4.3%, and fitted with total income the post’s bars fit Chart 2 far better (an income error of 0.88 points rather than 2.65). So the post may use total income. But OLS cannot fit that model on these data: its adjustment term is insignificant and its rate effect is −6.5%.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20Chart%202.png" width="2400" height="1736" alt="Three panels of quarterly stacked bars from 2021 Q4 to 2026 Q2, each on its own scale, showing the change in real house prices since 2021 Q3 and its contributions. In the post and the replication the orange mortgage-rate drag grows to about minus 9 per cent by 2025 and real prices fall 5 to 7 per cent. The post's blue income offset reaches plus 5; the replication's stays under plus 1 until 2025 and reaches plus 7 by 2026 Q2. In the price per square metre panel the mortgage-rate drag reaches minus 22 per cent, offset by a residual of up to plus 20, while real prices end near zero.">
+      <figcaption>Change in real house prices since 2021 Q3 and the contributions, in per cent, each panel on its own scale. The replication and the travelling wave paper’s measure run to 2026 Q2, beyond the post’s data (dashed line).</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Change since 2021 Q3 (%)</caption>
+        <thead>
+          <tr><th>Quarter</th><th>Real house prices</th><th>Real income</th><th>Supply</th><th>Mortgage rate</th><th>Residual</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="6">2022 Q2</th></tr>
+          <tr class="post"><td>Post</td><td class="n">1.6</td><td class="n">1.2</td><td class="n">−0.6</td><td class="n">0.8</td><td class="n">0.3</td></tr>
+          <tr><td>Replication</td><td class="n">1.6</td><td class="n">0.7</td><td class="n">−1.1</td><td class="n">0.3</td><td class="n">1.8</td></tr>
+          <tr class="group"><th colspan="6">2022 Q4</th></tr>
+          <tr class="post"><td>Post</td><td class="n">0.2</td><td class="n">2.3</td><td class="n">−0.8</td><td class="n">0.0</td><td class="n">−1.2</td></tr>
+          <tr><td>Replication</td><td class="n">−0.6</td><td class="n">0.9</td><td class="n">−1.4</td><td class="n">−0.1</td><td class="n">0.1</td></tr>
+          <tr class="group"><th colspan="6">2023 Q4</th></tr>
+          <tr class="post"><td>Post</td><td class="n">−6.2</td><td class="n">2.2</td><td class="n">−0.8</td><td class="n">−4.6</td><td class="n">−2.8</td></tr>
+          <tr><td>Replication</td><td class="n">−6.6</td><td class="n">−0.5</td><td class="n">−0.9</td><td class="n">−4.2</td><td class="n">−1.0</td></tr>
+          <tr class="group"><th colspan="6">2025 Q1, the post’s last quarter</th></tr>
+          <tr class="post"><td>Post</td><td class="n">−5.4</td><td class="n">5.2</td><td class="n">−0.3</td><td class="n">−8.7</td><td class="n">−1.6</td></tr>
+          <tr class="key"><td>Replication</td><td class="n">−6.5</td><td class="n">0.7</td><td class="n">−0.1</td><td class="n">−8.6</td><td class="n">1.4</td></tr>
+          <tr class="group"><th colspan="6">2026 Q2, beyond the post’s data</th></tr>
+          <tr><td>Replication</td><td class="n">−8.5</td><td class="n">6.6</td><td class="n">−1.1</td><td class="n">−8.5</td><td class="n">−5.4</td></tr>
+          <tr><td>Replication, re-estimated to 2026 Q2</td><td class="n">−8.5</td><td class="n">6.6</td><td class="n">−1.4</td><td class="n">−10.8</td><td class="n">−2.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="rate-h">
+    <div class="head">
+      <p class="eyebrow">A 100 basis point rise</p>
+      <h2 id="rate-h">About −3% after three years, but the sample matters more than the model</h2>
+      <p class="prose">In the post, a 100 basis point rise in Bank Rate, passed one for one into mortgage rates, lowers house prices by 2.5%, fully realised after three years. The replication gives −3.2% after three years and −3.3% in the long run, and the model implied by the post’s bars gives −2.7%. The estimate is imprecise: its 90% band runs from −7.3% to +0.4%.</p>
+      <p class="prose">Changes to the model move it little. Without last quarter’s growth it is −3.2%; with the 1997 step, −4.2%; with the standard variable rate throughout, −1.9%; to 2019, −3.7%; and to 2026 Q2, −4.0%. The sample start matters more. In 1991–94, mortgage rates fell from 13% to 7% while real prices kept falling, which holds the estimate down. Starting in 1995 Q3, when the travelling wave paper’s data begin, it is −5.2% for the UK index, −9.1% for the England and Wales index and −8.1% for its price per square metre.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20rate%20response.png" width="2400" height="1736" alt="Lines showing the change in real house prices over 24 quarters after a permanent 1 point rise in the mortgage rate. The replication falls to about minus 3.2 per cent by quarter 12 and stays there, inside a wide shaded 90 per cent band from about 0 to minus 9. The model implied by the post's bars is close, at about minus 2.7, near the post's point of minus 2.5 at three years. Models estimated from 1995 fall further: about minus 5.4 for the UK index, minus 9.5 for price per square metre and minus 11.5 for the England and Wales index.">
+      <figcaption>Real house prices after a permanent 1 percentage point rise in the mortgage rate, quarter 1 being the quarter of the rise. The band is the replication’s 90% range over 2,000 draws of its coefficients. The open circle is the post’s figure.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Real house prices after a permanent 100 bp rise in the mortgage rate (%)</caption>
+        <thead>
+          <tr><th>Model</th><th>1 year</th><th>2 years</th><th>3 years</th><th>Long run (s.e.)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="post"><td>The post’s text</td><td class="n"></td><td class="n"></td><td class="n">−2.5</td><td class="n"></td></tr>
+          <tr class="post"><td>Implied by the post’s bars</td><td class="n">−1.6</td><td class="n">−2.5</td><td class="n">−2.7</td><td class="n">−2.7</td></tr>
+          <tr class="key"><td>Replication: UK HPI, 1991–2023</td><td class="n">−1.3</td><td class="n">−2.6</td><td class="n">−3.2</td><td class="n">−3.3 (2.4)</td></tr>
+          <tr><td>Without last quarter’s growth</td><td class="n">−0.9</td><td class="n">−2.4</td><td class="n">−3.2</td><td class="n">−4.2 (1.8)</td></tr>
+          <tr><td>With a step in 1997</td><td class="n">−1.4</td><td class="n">−3.1</td><td class="n">−4.2</td><td class="n">−5.4 (4.6)</td></tr>
+          <tr><td>Standard variable rate throughout</td><td class="n">−0.4</td><td class="n">−1.4</td><td class="n">−1.9</td><td class="n">−2.0 (1.8)</td></tr>
+          <tr><td>Wage share on wages and salaries alone</td><td class="n">−1.5</td><td class="n">−3.3</td><td class="n">−4.0</td><td class="n">−4.4 (2.5)</td></tr>
+          <tr><td>Real income in total</td><td class="n">−2.3</td><td class="n">−4.8</td><td class="n">−6.5</td><td class="n">−8.8 (6.6)</td></tr>
+          <tr><td>UK HPI, 1991–2019</td><td class="n">−1.3</td><td class="n">−3.0</td><td class="n">−3.7</td><td class="n">−3.7 (2.7)</td></tr>
+          <tr><td>UK HPI, 1991 to 2026 Q2</td><td class="n">−1.5</td><td class="n">−3.2</td><td class="n">−4.0</td><td class="n">−4.2 (2.1)</td></tr>
+          <tr><td>UK HPI, from 1995 Q3</td><td class="n">−1.4</td><td class="n">−4.0</td><td class="n">−5.2</td><td class="n">−5.4 (3.3)</td></tr>
+          <tr><td>UK HPI for England and Wales, from 1995 Q3</td><td class="n">−2.7</td><td class="n">−6.4</td><td class="n">−9.1</td><td class="n">−11.5 (7.6)</td></tr>
+          <tr><td>£/m² incl. stamp duty, from 1995 Q3</td><td class="n">−3.0</td><td class="n">−6.4</td><td class="n">−8.1</td><td class="n">−9.5 (4.0)</td></tr>
+          <tr><td>£/m² incl. stamp duty, 1995 Q3 to 2026 Q2</td><td class="n">−2.5</td><td class="n">−5.3</td><td class="n">−6.8</td><td class="n">−8.4 (3.0)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="spread-h">
+    <div class="head">
+      <p class="eyebrow">The post’s text on spreads</p>
+      <h2 id="spread-h">Spreads drove the crisis drag; Bank Rate drove the recent one</h2>
+      <p class="prose">The post says, without a chart, that rising spreads over risk-free rates drove some of the fall in the financial crisis, that their loosening afterwards supported prices, and that the rise in Bank Rate since 2021 explains most of the recent weakness. Splitting the mortgage rate into Bank Rate and the spread over it bears this out. In 2008 Q3–2009 Q4 the widening spread took 2.0 points a year off growth, while the cuts in Bank Rate added 1.9. In 2013–16 the narrowing spread added 0.8 points a year. Since 2021 Q3 Bank Rate has taken off 13.8%, and the spread has given back 5.2%, as mortgage rates rose less than Bank Rate. So Bank Rate accounts for more than all of the drag.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20Bank%20Rate.png" width="2400" height="1736" alt="Quarterly bars from 1995 to 2026 splitting the mortgage rate's contribution to annual real house price growth into Bank Rate (dark orange) and the spread of the new-mortgage rate over Bank Rate (light orange), with the total as a black line and the post's mortgage-rate bars as open circles. In 2009 to 2011 Bank Rate adds up to 7.6 points while the widening spread takes off up to 5. In 2014 to 2019 the spread adds about 1 point. In 2023 to 2024 Bank Rate takes off up to 7 points while the narrowing spread adds about 2.">
+      <figcaption>Bank Rate stands in for the risk-free rate here. New mortgages are mostly fixed for two or five years and priced off swap rates, so part of the “spread” is the gap between those and Bank Rate.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>The mortgage rate’s contribution to annual growth, split (percentage points, period averages)</caption>
+        <thead>
+          <tr><th>Period</th><th>Mortgage rate</th><th>Bank Rate</th><th>Spread</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1995–2007</td><td class="n">0.6</td><td class="n">0.5</td><td class="n">0.1</td></tr>
+          <tr class="key"><td>2008 Q3–2009 Q4, the crisis</td><td class="n">−0.1</td><td class="n">1.9</td><td class="n">−2.0</td></tr>
+          <tr><td>2010–12</td><td class="n">1.8</td><td class="n">4.0</td><td class="n">−2.1</td></tr>
+          <tr><td>2013–16</td><td class="n">0.8</td><td class="n">0.0</td><td class="n">0.8</td></tr>
+          <tr><td>2017–19</td><td class="n">0.7</td><td class="n">−0.1</td><td class="n">0.8</td></tr>
+          <tr class="key"><td>2023 to 2025 Q1</td><td class="n">−3.5</td><td class="n">−5.5</td><td class="n">2.0</td></tr>
+          <tr><td>2025 Q2 to 2026 Q2, beyond the post’s data</td><td class="n">−0.8</td><td class="n">−1.4</td><td class="n">0.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="psqm-h">
+    <div class="head">
+      <p class="eyebrow">The travelling wave paper’s measure</p>
+      <h2 id="psqm-h">Per square metre including stamp duty, prices held up after 2021, and the model misses it</h2>
+      <p class="prose">Fitted to the median price per square metre including stamp duty, the model gives a decomposition close to the post’s over 1996–2025. Its bars correlate with the post’s at 0.85 for income, 0.89 for the mortgage rate and 0.71 for the residual. Its rate effect is larger, −8.1% after three years, as is the official England and Wales index’s over the same years (−9.1%), so this follows from the sample and the region more than the measure.</p>
+      <p class="prose">After 2021 the measures part. From 2021 Q3 to 2025 Q1, real price per square metre including stamp duty rose 2.3%, while the UK index fell 6.5% (and the England and Wales index 6.9%). With its larger rate effect, the model expects mortgage rates to have taken 20.7% off and leaves a residual of +19.5%. The reason the measures part is not tested here. The median per square metre moves with the size of the homes sold, and stamp duty changed in September 2021 and April 2025, around the start and end of this window.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="beyond-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="beyond-h">To 2026 Q2: the rate drag has stopped growing, and the residual has turned down</h2>
+      <p class="prose">From 2025 Q1 to 2026 Q2, real house prices fell another 2 points, to 8.5% below 2021 Q3. Bank Rate came down from 4.6% to 3.75%, but the new-mortgage rate barely moved (from 4.5% to 4.2%), so the mortgage-rate drag held at 8.5%. Income now offsets 6.6 points. All of that is the wage share, which jumps from 2025 Q2; real income per head is flat. The residual is now −5.4. Re-estimated to 2026 Q2, the model puts the rate drag at 10.8% and the residual at −2.9, and its rate effect rises to −4.0% after three years.</p>
+      <p class="prose">The wage share’s jump is not mainly National Insurance. Employers’ social contributions rose 5.6% and 4.5% in 2025 Q2 and Q3, against 0.8% and 0.7% for wages, after employers’ National Insurance went up in April 2025. They count in compensation of employees but are no income to households. On wages and salaries alone, the wage share’s offset in 2026 Q2 is +5.9 rather than +6.6. Most of the rise is wages growing while gross disposable income stalled (0.6% and −0.3% in those two quarters). That version of the model fits a little better, and its income bars match the post’s more closely (correlation 0.95). But its rate effect is larger, −4.0% after three years, which puts the drag at 11.0% and the residual at −1.7.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="credit-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post: credit</p>
+      <h2 id="credit-h">Mortgage approvals take most of the crash out of the residual</h2>
+      <p class="prose">The post’s model has no credit term. Auterson (2014), which it builds on, had one: a rationing term, the gap between the mortgage lending households would demand given prices, incomes and rates, and the lending they got. Here the post’s model gains the number of mortgage approvals for house purchase per dwelling, with last quarter’s level in the long run. The approvals series starts in 1993, so both versions are fitted on 1994–2023.</p>
+      <p class="prose">With approvals in the model, the residual’s share of the variance of annual growth falls from 51% to 32%. In 2008–09 the residual falls from −8.9 to −3.7 points a year, and credit takes −6.8. Approvals fell 32% in 2007 Q4 and 40% in 2008 Q2, while the new-mortgage rate held near 6% and Bank Rate was being cut; real prices began to fall in 2008 Q1. Approvals lead prices (a Granger test, p = 0.01), but prices do not lead approvals (p = 0.45). Supply’s effect disappears, its long-run elasticity going from −2.5 to −0.2. The rate effect changes little: −4.8% after three years without credit and −3.9% with it, on this sample. In 2022–25 credit takes 1.2 points a year of the drag, as approvals fell when rates rose.</p>
+      <p class="prose">The flow of lending tells the same story. The value of new lending for house purchase, with Help to Buy equity loans added, starts in October 1997, so this test is fitted on 1998–2023. Value gives the best fit of any single credit term and takes the 2008–09 residual from −7.9 to −2.0 points a year. It also takes over income’s role in the boom: in 1999–2007, income’s contribution falls from 4.1 points a year to zero and credit’s is 4.2. But value is the number of loans × their loan-to-value × the price, so part of its fit is the price itself.</p>
+      <p class="prose">Split into its two other parts, the number of loans carries the crash (−7.5 points a year in 2008–09), and the loan-to-value of the loans granted takes almost none of it (−0.5). Approvals fell by three-quarters from 2007 to 2008 Q4, while the average new loan stayed at 77–89% of the average price. Lenders rationed by refusing loans, not by shrinking the ones they granted. The loan-to-value still leads prices (p = 0.001), and prices do not lead it (p = 0.14). With credit in the model, the direct effect of mortgage rates shrinks: −5.9% after three years without credit, −4.4% with the number of loans and −0.5% with number and loan-to-value. Higher rates seem to work largely through how much credit is granted.</p>
+      <p class="prose">Approvals are where the supply of and demand for mortgages meet. So these tests show that the quantity of credit matters, but not whether lenders or borrowers moved it. The loan-to-value is closer to lenders’ terms, but as an average over the loans granted it hides the borrowers refused. Approvals are also dated before completion, while the house price index dates a sale at completion, so the tests overstate any lead of credit over prices. And as national totals, they cannot show whether lending shifts towards the price segments that have grown fastest, as the travelling wave paper proposes; that needs lending by segment, which neither the Bank of England nor UK Finance publishes.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20credit.png" width="2400" height="1736" alt="Two panels of stacked quarterly bars from 1995 to 2026: contributions to annual real house price growth without credit (top) and with mortgage approvals per dwelling (bottom), both fitted on 1994 to 2023. In the top panel the 2008 to 2009 crash is almost all yellow residual, down to about minus 18 points. In the bottom panel violet credit bars take most of it and the residual shrinks. Credit also pulls growth down in 2023 to 2024 and adds a little in 2014 to 2016.">
+      <figcaption>Contributions to annual real house price growth, UK HPI, in percentage points: the post’s model refitted on 1994–2023 (top), and with mortgage approvals for house purchase per dwelling added (bottom). Approvals are the Bank’s series LPMVTVU, seasonally adjusted here.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Average contributions to annual real house price growth, without and with credit (percentage points; both fitted on 1994–2023)</caption>
+        <thead>
+          <tr><th>Period</th><th>Growth</th><th>Real income</th><th>Mortgage rate</th><th>Supply</th><th>Credit</th><th>Residual</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="7">1995–2007</th></tr>
+          <tr><td>Without credit</td><td class="n">7.5</td><td class="n">6.7</td><td class="n">0.6</td><td class="n">−0.9</td><td class="n"></td><td class="n">1.2</td></tr>
+          <tr><td>With mortgage approvals</td><td class="n">7.5</td><td class="n">6.2</td><td class="n">0.6</td><td class="n">−0.1</td><td class="n">0.3</td><td class="n">0.5</td></tr>
+          <tr class="group"><th colspan="7">2008–09</th></tr>
+          <tr><td>Without credit</td><td class="n">−9.4</td><td class="n">0.8</td><td class="n">−0.9</td><td class="n">−0.4</td><td class="n"></td><td class="n">−8.9</td></tr>
+          <tr class="key"><td>With mortgage approvals</td><td class="n">−9.4</td><td class="n">1.6</td><td class="n">−0.5</td><td class="n">0.0</td><td class="n">−6.8</td><td class="n">−3.7</td></tr>
+          <tr class="group"><th colspan="7">2010–19</th></tr>
+          <tr><td>Without credit</td><td class="n">2.0</td><td class="n">0.4</td><td class="n">1.6</td><td class="n">−0.1</td><td class="n"></td><td class="n">0.1</td></tr>
+          <tr><td>With mortgage approvals</td><td class="n">2.0</td><td class="n">1.0</td><td class="n">1.4</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">−0.4</td></tr>
+          <tr class="group"><th colspan="7">2020–21</th></tr>
+          <tr><td>Without credit</td><td class="n">3.7</td><td class="n">2.6</td><td class="n">0.4</td><td class="n">−1.4</td><td class="n"></td><td class="n">2.1</td></tr>
+          <tr><td>With mortgage approvals</td><td class="n">3.7</td><td class="n">2.6</td><td class="n">0.5</td><td class="n">−0.1</td><td class="n">−0.1</td><td class="n">0.8</td></tr>
+          <tr class="group"><th colspan="7">2022 to 2025 Q1</th></tr>
+          <tr><td>Without credit</td><td class="n">−2.3</td><td class="n">0.2</td><td class="n">−3.5</td><td class="n">−0.1</td><td class="n"></td><td class="n">1.0</td></tr>
+          <tr><td>With mortgage approvals</td><td class="n">−2.3</td><td class="n">0.2</td><td class="n">−2.7</td><td class="n">0.0</td><td class="n">−1.2</td><td class="n">1.4</td></tr>
+          <tr class="group"><th colspan="7">1995 to 2025 Q1</th></tr>
+          <tr><td>Without credit</td><td class="n">3.3</td><td class="n">3.2</td><td class="n">0.4</td><td class="n">−0.5</td><td class="n"></td><td class="n">0.2</td></tr>
+          <tr><td>With mortgage approvals</td><td class="n">3.3</td><td class="n">3.3</td><td class="n">0.4</td><td class="n">0.0</td><td class="n">−0.5</td><td class="n">0.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">With approvals, the model explains 56% of the quarterly variance in growth rather than 51%, and the long-run elasticity of prices to approvals per dwelling is 0.22 (standard error 0.09).</p>
+    <div class="table-wrap">
+      <table>
+        <caption>The flow of lending in the model, 1998–2023 (contributions in points of annual growth)</caption>
+        <thead>
+          <tr><th>Credit term</th><th>Adj. R²</th><th>Credit t</th><th>Residual’s share of variance</th><th>2008–09 credit</th><th>2008–09 residual</th><th>1999–2007 income</th><th>1999–2007 credit</th><th>Rate after 3 years (%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Without credit</td><td class="n">0.58</td><td class="n"></td><td class="n">54%</td><td class="n"></td><td class="n">−7.9</td><td class="n">4.1</td><td class="n"></td><td class="n">−5.9</td></tr>
+          <tr><td>Number of approvals</td><td class="n">0.64</td><td class="n">4.0</td><td class="n">37%</td><td class="n">−7.4</td><td class="n">−2.1</td><td class="n">1.8</td><td class="n">0.6</td><td class="n">−4.4</td></tr>
+          <tr><td>Value of lending</td><td class="n">0.66</td><td class="n">4.8</td><td class="n">29%</td><td class="n">−7.1</td><td class="n">−2.0</td><td class="n">0.0</td><td class="n">4.2</td><td class="n">−2.4</td></tr>
+          <tr><td>Loan-to-value</td><td class="n">0.59</td><td class="n">2.0</td><td class="n">54%</td><td class="n">−0.5</td><td class="n">−7.5</td><td class="n">1.2</td><td class="n">2.3</td><td class="n">−2.0</td></tr>
+          <tr class="key"><td>Number and loan-to-value</td><td class="n">0.66</td><td class="n">4.6 and 3.0</td><td class="n">40%</td><td class="n">−7.5</td><td class="n">−1.1</td><td class="n">−2.0</td><td class="n">3.4</td><td class="n">−0.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Value of lending: approvals for house purchase (the Bank’s LPMB3C2) plus Help to Buy equity loans, per dwelling, in real terms. Loan-to-value: that lending per approval over the UK HPI’s average price. Each enters at last quarter’s level. The residual’s share is of the variance of annual growth, 1999 to 2025 Q1.</p>
+  </section>
+
+  <section aria-labelledby="wave-h">
+    <div class="head">
+      <p class="eyebrow">The travelling wave</p>
+      <h2 id="wave-h">The keys move all prices together; the wave is in the residuals</h2>
+      <p class="prose">The same model was fitted to each of the travelling wave paper’s ten price deciles, ranked each month by price per square metre including stamp duty, over 1995 Q3–2026 Q2. The national drivers fit every decile, with different coefficients. Adjustment is three times as fast in the upper deciles (−0.19 a quarter in decile 9) as in the lowest (−0.05). Income elasticities rise with price, from 0.5–0.8 in deciles 1–4 to about 2 in deciles 8–10. The rate effect after three years is similar everywhere, −6.2% to −7.8%.</p>
+      <p class="prose">Those differences in timing are small next to the wave. Relative growth is each decile’s annual growth less the mean of the ten. The drivers’ part of it has 15% of the variance of the actual and explains 8% of it. The gap between the top and bottom deciles has a standard deviation of 8.8 points; the drivers’ part of that gap, 2.1. In the figure, the actual and the residual show the travelling wave, moving from the top decile in 1997–2001 to the bottom in 2003–06, and again after 2009. The panel the keys explain is nearly blank.</p>
+      <p class="aside">The travelling wave paper proposes that the wave is endogenous: buyers seeking value work down the price distribution one segment at a time. A model of national drivers cannot produce that ordering, and here it does not. The post’s keys set the level of the cycle, and the order in which parts of the market rise and fall comes from within it. The wave marks a limit of national models, much as the post’s conclusion suggests that regional analysis could capture supply better.</p>
+    </div>
+    <figure>
+      <img src="Figures/Keys%20to%20house%20price%20growth%20price%20deciles.png" width="2400" height="1736" alt="Three heat maps of relative annual growth for the ten price deciles from 1996 to 2026: actual, the part explained by the keys, and the residual. In the actual and residual panels, positive relative growth starts in the top deciles around 1997 to 2001, reaches the middle deciles in 2001 to 2003 and the bottom deciles in 2003 to 2006, and moves from top to bottom again after 2009. The panel explained by the keys is faint throughout.">
+      <figcaption>Relative annual growth: each decile’s growth less the mean of the ten, in percentage points (clamped at ±12). Deciles of each month’s sales by price per square metre including stamp duty; 10 is the highest.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>The model for each price decile, 1995 Q3 to 2026 Q2</caption>
+        <thead>
+          <tr><th>Decile</th><th>Adjustment</th><th>Last quarter’s growth</th><th>Real income</th><th>Wage share</th><th>Rate, 3 years (%)</th><th>Rate, long run (%)</th><th>Supply</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 (lowest)</td><td class="n">−0.054</td><td class="n">0.19</td><td class="n">0.75</td><td class="n">4.7</td><td class="n">−6.7</td><td class="n">−13.1</td><td class="n">−3.9</td></tr>
+          <tr><td>2</td><td class="n">−0.069</td><td class="n">0.17</td><td class="n">0.47</td><td class="n">4.2</td><td class="n">−7.8</td><td class="n">−12.9</td><td class="n">−3.0</td></tr>
+          <tr><td>3</td><td class="n">−0.075</td><td class="n">0.26</td><td class="n">0.61</td><td class="n">3.9</td><td class="n">−7.6</td><td class="n">−11.2</td><td class="n">−3.3</td></tr>
+          <tr><td>4</td><td class="n">−0.076</td><td class="n">0.31</td><td class="n">0.63</td><td class="n">3.8</td><td class="n">−7.7</td><td class="n">−10.6</td><td class="n">−3.1</td></tr>
+          <tr><td>5</td><td class="n">−0.094</td><td class="n">0.27</td><td class="n">0.99</td><td class="n">3.7</td><td class="n">−7.1</td><td class="n">−9.1</td><td class="n">−4.6</td></tr>
+          <tr><td>6</td><td class="n">−0.119</td><td class="n">0.21</td><td class="n">1.30</td><td class="n">3.6</td><td class="n">−6.6</td><td class="n">−8.0</td><td class="n">−5.8</td></tr>
+          <tr><td>7</td><td class="n">−0.141</td><td class="n">0.16</td><td class="n">1.54</td><td class="n">3.5</td><td class="n">−6.4</td><td class="n">−7.4</td><td class="n">−6.9</td></tr>
+          <tr><td>8</td><td class="n">−0.175</td><td class="n">0.07</td><td class="n">1.82</td><td class="n">3.5</td><td class="n">−6.2</td><td class="n">−7.0</td><td class="n">−8.2</td></tr>
+          <tr><td>9</td><td class="n">−0.186</td><td class="n">0.02</td><td class="n">2.06</td><td class="n">3.4</td><td class="n">−6.2</td><td class="n">−7.0</td><td class="n">−9.5</td></tr>
+          <tr><td>10 (highest)</td><td class="n">−0.109</td><td class="n">0.08</td><td class="n">1.95</td><td class="n">3.2</td><td class="n">−6.6</td><td class="n">−9.1</td><td class="n">−11.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <div class="head">
+      <h2 id="checks-h">Checks and caveats</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>Checks that passed</h3>
+        <ul class="points">
+          <li>Real UK HPI growth, seasonally adjusted and deflated as here, matches the line in the post’s Chart 1: correlation 0.990, root mean square error 0.96 points over 121 quarters.</li>
+          <li>The bars read off the post’s charts add up to its lines within 0.23 points on average (0.06 in Chart 2). The largest gap is 2.2 points, at the steepest point of 2008–09.</li>
+          <li>The contributions add up to the actual change to 10⁻¹⁶, and Bank Rate and the spread add up to the mortgage rate.</li>
+          <li>The seasonal adjustment used before 2005 tracks the ONS’s own after 2005: the quarterly growth rates correlate at 0.94.</li>
+          <li>The model’s residuals show no autocorrelation (Breusch–Godfrey p = 0.35).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Caveats</h3>
+        <ul class="points">
+          <li>The post publishes neither its data nor its coefficients. The data here are today’s vintage, with revisions the post did not have.</li>
+          <li>Last quarter’s growth is not in the post’s text. Its bars need it, but the post’s specification may differ in other ways.</li>
+          <li>The new-mortgage rate before 2004 is the standard variable rate shifted by a constant, and the dwelling stock is interpolated from annual counts and projected beyond March 2024.</li>
+          <li>The long-run relationship is only borderline (bounds test inconclusive at 5%), and the rate effect’s 90% band includes zero.</li>
+          <li>The post’s “Real income” fits better as total income in 2021–25, and a model with total income gives a much larger rate effect. Which the post uses is not known.</li>
+          <li>The wage share here is compensation of employees over disposable income, as in Auterson (2014). On wages and salaries alone, the model fits a little better and gives a larger rate effect (−4.0% after three years).</li>
+          <li>The credit tests use mortgage approvals (from 1993) and their value (from 1997), so they cannot be fitted on the post’s 1991–2023 sample. Approvals reflect both lenders and borrowers, and the loan-to-value is an average over the loans granted. Approvals are dated before completion, which overstates their lead over prices.</li>
+          <li>Each data release revises older records slightly, so every number here can move a little with an update.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>The keys to house price growth.R</code> (about 20 seconds). Sources: ONS UK Economic Accounts (real household disposable income NRJR, gross disposable income RPHQ, compensation of employees ROYI, wages and salaries ROYJ, consumption deflator YBFS, population EBAQ) and Dwelling stock by tenure, UK; MHCLG Live Table 101; Bank of England Database (CFMBJ95, IUMTLMV, IUMABEDR, and mortgage approvals LPMVTVU and LPMB3C2) and its historical variable mortgage rate (FRED, HVMRUKQ); Help to Buy equity loan statistics; UK House Price Index; HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026).</p>
+    <p>Original post: Hantzsche and Jeanes, <a href="https://bankunderground.co.uk/2025/11/13/the-keys-to-house-price-growth/">Bank Underground, 13 November 2025</a>. Views in Bank Underground posts are their authors’ own.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>
+      Contains Bank of England data © Copyright of the Governor and Company of the Bank of England, licensed under the Open Government Licence v3.0.<br>
+      Contains public sector information from the Ministry of Housing, Communities and Local Government (Live Table 101 and the Help to Buy statistics) licensed under the Open Government Licence v3.0.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How house prices respond to interest rates depends on where they are in the country</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank Underground post of 27 June 2023</p>
+    <h1>How house prices respond to interest rates depends on where they are in the country</h1>
+    <div class="prose">
+      <p class="lede">The <a href="https://bankunderground.co.uk/2023/06/27/how-house-prices-respond-to-interest-rates-depends-on-where-they-are-in-the-country/">Bank Underground post of this title</a>, by Danny Walker, estimates how far a surprise rise in interest rates lowers house prices in each of about 300 English Local Authorities. It finds the largest falls in London and the South East, where planning is tightest. This page asks the same question of the price distribution instead of the map. It re-runs the post’s regressions on the median price per square metre, including stamp duty, of 24.7 million sales in England and Wales from 1995 to September 2026, split into ten price deciles.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England. The post’s Chart 1 is read off its image by eye, to about ±0.5 percentage points. The data run to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">−15.4%</div>
+        <p class="label">The post’s gap appears, more slowly</p>
+        <p>All sales against the highest decile, the least responsive, seven quarters on. The post’s median area against its least responsive tenth: 11 to 15 points from the start. Here the 95% band includes zero.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−26.7 pp</div>
+        <p class="label">The lowest-priced homes fall behind the highest-priced</p>
+        <p>The lowest price decile less the highest, eight quarters after a 1 percentage point surprise in the 10-year gilt yield. The gap is negative in every variant checked, from −27 to −55 points, and significant at 95% when 2009 is left out.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">2009 Q1</div>
+        <p class="label">The size of the fall rests on one quarter</p>
+        <p>Leaving out the quarter quantitative easing began, with the largest surprise, halves the fall in all sales after four quarters, from −20.2% to −9.3%. Leaving out 2008–09, prices rise after a tightening: +8.0%.</p>
+      </div>
+    </div>
+    <p class="note prose">Every response here is per 1 percentage point surprise, as in the post. No quarter has come close to that: the largest surprise was 26 basis points and a typical one is about 5, so a typical surprise moves prices by about a twentieth of these numbers.</p>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The post fits all its Local Authorities together, with effects for each area and each quarter, and multiplies the surprise by two planning measures from Hilber and Vermeulen (2016): the share of major housing projects refused permission in 1979–2008, and the share of developable land already built on in 1990. Each area’s response therefore follows from its planning measures. Here the price deciles take the place of the planning measures, and each series has its own regression.</p>
+    </div>
+    <dl class="method">
+      <dt>House prices</dt>
+      <dd>The monthly median price per square metre, including stamp duty, of Land Registry sales matched to Energy Performance Certificates in England and Wales: the measure of the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>. It is computed for all sales and for each price decile (each month’s sales ranked by price per square metre), and averaged over the quarter in logs, as the post’s horizons are quarters. The post covers England only.</dd>
+      <dt>Surprises</dt>
+      <dd>The change in the 10-year gilt yield in a short window around each policy announcement in the Bank of England’s <a href="https://www.bankofengland.co.uk/working-paper/2023/measuring-monetary-policy-in-the-uk-ukmpd">UK Monetary Policy Event-Study Database</a> (Braun, Miranda-Agrippino and Saha). Announcements are of two kinds: the Monetary Policy Committee’s 305 decisions, whether Bank Rate changed or not, and 116 press conferences. Before 2015 the press conferences were the Inflation Report’s, about a week after the decision; since 2015 the Monetary Policy Report comes out with the decision and the press conference follows half an hour later. The surprise is how far the gilt yield moved, not the change in Bank Rate: an expected cut moves it little, an unexpected hold can move it a lot. Both kinds are summed over each quarter, and a quarter without an announcement counts as zero: 116 quarters, 1997 Q2 to 2026 Q1. The post says only that its surprises come from around monetary policy announcements, so the MPC decisions alone are one of the checks.</dd>
+      <dt>Model</dt>
+      <dd>Local projections (Jordà, 2005), as in the post. For each horizon from 0 to 8 quarters, the change in log price from the quarter before the surprise to that horizon is regressed on the surprise, with four lags of quarterly growth, approvals growth and the quarter of the year. Neighbouring outcomes overlap, so standard errors are Newey–West; bands are 95%, as in the post.</dd>
+      <dt>Mortgage approvals</dt>
+      <dd>The number of mortgage approvals for house purchase in the UK (Bank of England series LPMVTVU, from 1993), summed over each quarter. As a control, their growth over the four quarters before the surprise: only past values, since approvals respond to the surprise themselves. They are UK-wide, so they cannot explain why deciles differ. As an outcome, they get the same projection. Their value (LPMB3C2) starts only in October 1997 and is one of the checks.</dd>
+      <dt>Chart 1</dt>
+      <dd>Without effects for each quarter, each decile’s response is a level, not a difference from the average. For the post’s comparison, the gap between the log prices of all sales and the least responsive decile is regressed directly, so the movements the two share drop out, as they do with the post’s quarter effects. The checks treat the gap between the lowest and highest deciles the same way.</dd>
+      <dt>Not kept</dt>
+      <dd>The planning measures, the population control, Chart 3 (responses against the barriers to housing measure of the Indices of Deprivation 2019), Chart 4 (against growth since 2009) and the split by periods of rising rates.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="c1-h">
+    <div class="head">
+      <p class="eyebrow">Chart 1</p>
+      <h2 id="c1-h">The post’s gap appears, but later and less certain</h2>
+      <p class="prose">The post compares its median Local Authority with the least responsive tenth of areas. After a 1 percentage point surprise, prices in the median area fall 11 to 15 points more, from the quarter of the surprise onwards, and its 95% band stays below zero throughout.</p>
+      <p class="prose">Here the least responsive decile is the highest, decile 10. All sales fall 4 to 5 points more than it in the first three quarters and 11 to 15 points more after five to eight quarters: the post’s size, but reached more slowly. The band includes zero at every horizon. This band widens with the horizon, as it should: the longer the stretch after the surprise, the more else has moved prices. The post’s keeps the same width throughout. It doesn’t say how it computed its band, but standard errors that count its 300 or so areas as separate evidence, when they share one surprise each quarter, would make it narrower and flatter than it should be.</p>
+    </div>
+    <figure>
+      <img src="Figures/All%20sales%20against%20the%20least%20responsive%20decile.png" width="2400" height="1736" alt="Line chart over 0 to 8 quarters after the surprise. This data, all sales less decile 10, starts at minus 4 per cent and falls to minus 15 per cent after seven quarters, with a wide blue band from about minus 34 to plus 11 per cent that includes zero throughout. The post's dashed line, median Local Authority less the least responsive decile, stays between minus 11 and minus 15 per cent, with a band between about minus 23 and minus 4 per cent.">
+      <figcaption>The relative response to a 1 percentage point surprise in the 10-year gilt yield, in per cent, with 95% bands. Solid: all sales less the highest decile, here. Dashed: the post’s median Local Authority less its least responsive decile, read off its chart.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Relative response to a 1 percentage point surprise (%)</caption>
+        <thead>
+          <tr><th>Quarters after</th><th>Here</th><th>95% band</th><th>Post</th><th>Post’s band</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td class="n">−3.8</td><td class="n">−9.4 to 1.8</td><td class="n post">−11.4</td><td class="n post">−18.6 to −4.3</td></tr>
+          <tr><td>1</td><td class="n">−5.4</td><td class="n">−13.1 to 2.2</td><td class="n post">−13.1</td><td class="n post">−21.0 to −5.0</td></tr>
+          <tr><td>2</td><td class="n">−4.1</td><td class="n">−13.3 to 5.2</td><td class="n post">−13.3</td><td class="n post">−22.0 to −4.5</td></tr>
+          <tr><td>3</td><td class="n">−7.1</td><td class="n">−19.0 to 4.8</td><td class="n post">−11.5</td><td class="n post">−18.9 to −4.3</td></tr>
+          <tr><td>4</td><td class="n">−8.2</td><td class="n">−25.3 to 9.0</td><td class="n post">−14.8</td><td class="n post">−21.8 to −7.6</td></tr>
+          <tr><td>5</td><td class="n">−11.5</td><td class="n">−27.9 to 4.9</td><td class="n post">−14.8</td><td class="n post">−22.7 to −6.9</td></tr>
+          <tr><td>6</td><td class="n">−13.9</td><td class="n">−32.8 to 4.9</td><td class="n post">−12.1</td><td class="n post">−20.3 to −4.1</td></tr>
+          <tr><td>7</td><td class="n">−15.4</td><td class="n">−33.7 to 2.9</td><td class="n post">−12.0</td><td class="n post">−19.1 to −4.9</td></tr>
+          <tr><td>8</td><td class="n">−11.3</td><td class="n">−33.1 to 10.6</td><td class="n post">−13.0</td><td class="n post">−20.0 to −5.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c2-h">
+    <div class="head">
+      <p class="eyebrow">Chart 2, by price decile</p>
+      <h2 id="c2-h">Over the whole sample, the lowest-priced homes fall most</h2>
+      <p class="prose">The post’s Chart 2 maps each area’s response. It is largest in London and the South East and smallest in the North, the order of the planning measures it is built from. By price, the order is the other way round.</p>
+      <p class="prose">Over the whole sample, every decile falls after a surprise, most after three to five quarters, by about 20% per percentage point in the middle of the distribution. From two quarters on, the fall shrinks almost decile by decile as price rises. Averaged over the nine horizons, it is 16.8% in the lowest decile, 13.9% in the middle one and 2.5% in the highest. The highest decile is back to zero after six quarters and the next one after seven, while the lowest is still 23% down after eight.</p>
+      <p class="prose">Each decile on its own is uncertain: after four quarters the standard errors are 16 to 19 points, and no decile’s response is significant at 95%. The next section shows that these levels rest on 2009, while the order of the deciles does not.</p>
+    </div>
+    <figure>
+      <img src="Figures/Response%20by%20price%20decile.png" width="2400" height="1736" alt="Heat map of the response to a 1 percentage point surprise, price deciles 1 (lowest) to 10 (highest) on the vertical axis and 0 to 8 quarters on the horizontal axis, each cell labelled. Quarter 0 is close to zero everywhere. Blue deepens to about minus 20 per cent in quarters 3 to 5 in deciles 1 to 7, and is paler in the top deciles: decile 10 reaches only minus 10. From quarter 6 the top deciles fade back to zero or slightly positive, while decile 1 stays at minus 18 to minus 23 per cent through quarter 8.">
+      <figcaption>Each decile’s response to a 1 percentage point surprise in the 10-year gilt yield, in per cent, over the whole sample: blue for falls, red for rises. The deciles rank each month’s sales by price per square metre; 10 is the highest.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Response to a 1 percentage point surprise (%)</caption>
+        <thead>
+          <tr><th>Decile</th><th>After 2 quarters</th><th>After 4</th><th>After 8</th><th>Average, 0 to 8</th><th>Standard error after 4</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 (lowest)</td><td class="n">−17.3</td><td class="n">−22.0</td><td class="n">−23.3</td><td class="n">−16.8</td><td class="n">17.7</td></tr>
+          <tr><td>2</td><td class="n">−17.5</td><td class="n">−21.1</td><td class="n">−16.8</td><td class="n">−15.8</td><td class="n">16.0</td></tr>
+          <tr><td>3</td><td class="n">−17.4</td><td class="n">−21.4</td><td class="n">−15.6</td><td class="n">−15.7</td><td class="n">15.9</td></tr>
+          <tr><td>4</td><td class="n">−16.6</td><td class="n">−20.6</td><td class="n">−13.8</td><td class="n">−14.6</td><td class="n">15.7</td></tr>
+          <tr><td>5</td><td class="n">−16.1</td><td class="n">−20.2</td><td class="n">−12.4</td><td class="n">−13.9</td><td class="n">15.6</td></tr>
+          <tr><td>6</td><td class="n">−15.7</td><td class="n">−19.7</td><td class="n">−11.1</td><td class="n">−13.2</td><td class="n">15.9</td></tr>
+          <tr><td>7</td><td class="n">−15.2</td><td class="n">−18.5</td><td class="n">−9.0</td><td class="n">−12.0</td><td class="n">16.2</td></tr>
+          <tr><td>8</td><td class="n">−13.8</td><td class="n">−16.1</td><td class="n">−5.6</td><td class="n">−9.8</td><td class="n">16.5</td></tr>
+          <tr><td>9</td><td class="n">−12.3</td><td class="n">−13.6</td><td class="n">−2.1</td><td class="n">−7.2</td><td class="n">16.5</td></tr>
+          <tr><td>10 (highest)</td><td class="n">−9.9</td><td class="n">−9.1</td><td class="n">1.7</td><td class="n">−2.5</td><td class="n">18.8</td></tr>
+          <tr class="group-start"><td>All sales</td><td class="n">−16.1</td><td class="n">−20.2</td><td class="n">−12.1</td><td class="n">−13.8</td><td class="n">15.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="robust-h">
+    <div class="head">
+      <p class="eyebrow">Checks of the choices</p>
+      <h2 id="robust-h">The order of the deciles holds; the size of the fall rests on 2009</h2>
+      <p class="prose">Surprises are meant to be unrelated to what came before them. Here they correlate 0.31 with growth in mortgage approvals over the year before, and 0.18 without 2008–09. The largest, −26 basis points in 2009 Q1, when quantitative easing began, came after a year in which approvals fell to about a third of their level. In the regressions, approvals growth is followed by price growth. So without the control, the weak prices that followed the credit collapse are mixed into the effect of the easing surprise, and the two pull in opposite directions. That is why the control doubles the fall in all sales after four quarters.</p>
+      <p class="prose">One episode carries the average. Leaving out 2009 Q1 halves the fall in all sales after four quarters, and leaving out 2008–09 turns it into a rise. On the other 106 quarters, a tightening surprise is followed by higher prices, most of all in the highest decile. A surprise can carry news about the economy as well as about policy, and with 116 quarters one episode of large easing in a collapsing market can set the sign of the average.</p>
+      <p class="prose">The gap between the lowest and the highest decile is the result that holds throughout. It is negative in every variant: after eight quarters by 27 to 55 points per percentage point, and significant at 95% once 2009 is left out.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Response to a 1 percentage point surprise, % (standard error)</caption>
+        <thead>
+          <tr><th>Variant</th><th>All sales, after 4</th><th>After 8</th><th>Lowest less highest, after 4</th><th>After 8</th><th>Quarters</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>As above</td><td class="n">−20.2 (15.6)</td><td class="n">−12.1 (20.2)</td><td class="n">−8.8 (16.8)</td><td class="n">−26.7 (21.5)</td><td class="n">114</td></tr>
+          <tr><td>Without the approvals control</td><td class="n">−10.8 (14.9)</td><td class="n">−10.2 (20.5)</td><td class="n">−27.2 (15.0)</td><td class="n">−36.1 (22.4)</td><td class="n">114</td></tr>
+          <tr><td>Value of approvals as the control</td><td class="n">−27.5 (14.5)</td><td class="n">−21.6 (18.1)</td><td class="n">−12.6 (17.9)</td><td class="n">−34.6 (23.6)</td><td class="n">107</td></tr>
+          <tr><td>MPC decisions only</td><td class="n">−29.3 (16.1)</td><td class="n">−34.2 (17.8)</td><td class="n">−20.7 (14.7)</td><td class="n">−30.5 (19.9)</td><td class="n">114</td></tr>
+          <tr><td>Without 2009 Q1</td><td class="n">−9.3 (13.8)</td><td class="n">−2.7 (21.4)</td><td class="n">−23.0 (15.0)</td><td class="n">−45.2 (19.8)</td><td class="n">113</td></tr>
+          <tr><td>Without 2008–09</td><td class="n">8.0 (11.2)</td><td class="n">15.1 (20.6)</td><td class="n">−29.5 (16.1)</td><td class="n">−54.5 (20.3)</td><td class="n">106</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Each variant changes one choice. Quarters: those in the regression after four quarters. The value of approvals starts in October 1997, so its regressions start in 1999 Q1. The lowest less the highest decile is a regression of the gap between their log prices, as Chart 1. Without 2008–09 the highest decile rises by 22.5% (14.1) after four quarters and the lowest falls by 1.0% (16.7).</p>
+    <div class="aside prose">
+      <p>The travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, describes the housing cycle as a wave of relative growth that starts in the highest-priced homes and moves down the price distribution. What survives every check here is also relative: after a tightening surprise, the lowest-priced homes do worse than the highest-priced. How much prices move on average depends on 2008–09; how the lowest decile moves against the highest does not.</p>
+      <p>The wave itself was tried as a control and left out: the position of the fastest-growing tenth of the price distribution, as the travelling wave paper measures it, taken only from months before each surprise, since its usual smoothing looks six months ahead. The surprises are almost unrelated to it (a correlation of −0.07), and it barely moves either result: the lowest less the highest decile after eight quarters is −26.3 instead of −26.7, and −52.3 instead of −54.5 without 2008–09.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="approvals-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="approvals-h">Mortgage approvals show no clear response of their own</h2>
+      <p class="prose">The post controls for mortgage lending in each area. The lending series here is national, so it serves as a control, as above, and as an outcome. Approvals fall after a surprise, by 47% per percentage point in the quarter itself and 37% after eight quarters, but their band spans about ±100% at every horizon.</p>
+    </div>
+    <figure>
+      <img src="Figures/Response%20of%20mortgage%20approvals.png" width="2400" height="1736" alt="Line chart over 0 to 8 quarters of the response of mortgage approvals to a 1 percentage point surprise. The line is negative throughout, minus 47 per cent at quarter 0, between minus 8 and minus 24 per cent in quarters 1 to 7, and minus 37 per cent at quarter 8. The blue band runs from about minus 135 to plus 100 per cent.">
+      <figcaption>The response of the number of mortgage approvals for house purchase (UK) to a 1 percentage point surprise in the 10-year gilt yield, in per cent, with its 95% band.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <div class="head">
+      <h2 id="checks-h">Checks and caveats</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>Checks that passed</h3>
+        <ul class="points">
+          <li>The database has 421 announcements: 305 MPC decisions and 116 press conferences. Two have no 10-year gilt change (11 January 2001 and 5 November 2020) and count as zero; the database notes that a few others are missing for lack of market data.</li>
+          <li>The surprises have a standard deviation of 5.3 basis points a quarter; the largest is −26.1 basis points, in 2009 Q1.</li>
+          <li>Each regression has 110 to 116 quarters, fewer at longer horizons as the price data end in 2026 Q3.</li>
+          <li>The lowest decile does worse than the highest in all six variants of the checks.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Caveats</h3>
+        <ul class="points">
+          <li>The average response rests on 2008–09: without those quarters, prices rise after a tightening.</li>
+          <li>The bands are wide. No decile’s response is significant at 95%, and the gap between the lowest and highest deciles is significant only once 2009 is left out.</li>
+          <li>The surprises are linked to past approvals growth, which they should not be, so the results depend on the control.</li>
+          <li>The deciles rank sales by price, not places, so they are not the post’s Local Authorities, and these data cover England and Wales.</li>
+          <li>A median moves with the mix of homes sold more than a mix-adjusted index does.</li>
+          <li>The post’s chart values are approximate readings.</li>
+          <li>Each data release revises older records slightly, so every number here can move a little with an update.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>How house prices respond to interest rates.R</code> (about 10 seconds). Sources: HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026); Bank of England, UK Monetary Policy Event-Study Database (Braun, Miranda-Agrippino and Saha, Journal of Monetary Economics, 2024; underlying data from LSEG Tick History); Bank of England Database (mortgage approvals for house purchase, number LPMVTVU and value LPMB3C2).</p>
+    <p>Original post: Walker, <a href="https://bankunderground.co.uk/2023/06/27/how-house-prices-respond-to-interest-rates-depends-on-where-they-are-in-the-country/">Bank Underground, 27 June 2023</a>. Views in Bank Underground posts are their authors’ own.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>
+      Contains Bank of England data © Copyright of the Governor and Company of the Bank of England, licensed under the Open Government Licence v3.0.<br>
+      Monetary policy surprises: Braun, Miranda-Agrippino and Saha, UK Monetary Policy Event-Study Database, Bank of England.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>

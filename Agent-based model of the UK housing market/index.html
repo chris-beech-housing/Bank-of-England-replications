@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>An agent-based model of the UK housing market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+<style>
+  /* Row labels and column headings here are long: let them wrap instead of widening the tables */
+  th:first-child, td:first-child { white-space: normal; min-width: 12rem; }
+  thead th { white-space: normal; vertical-align: bottom; }
+  th, td { padding-inline: 10px; }
+  /* Four findings: two to a row, or one on a phone */
+  .finding { flex-basis: 40%; }
+  @media (max-width: 560px) { .finding { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank of England Staff Working Paper 976, April 2022</p>
+    <h1>An agent-based model of the UK housing market</h1>
+    <div class="prose">
+      <p class="lede"><a href="https://www.bankofengland.co.uk/working-paper/2022/heterogeneous-effects-and-spillovers-of-macroprudential-policy-in-model-of-uk-housing-market">Staff Working Paper 976</a> (SWP 976), by Adrian Carro, Marc Hinterschweiger, Arzu Uluc and J. Doyne Farmer, models the housing market as 10,000 households who earn, save, rent, buy, sell, borrow and invest in buy-to-let. It uses the model to test two mortgage policies. This page rebuilds the model in R and checks it against the paper and against the authors’ own program. It then looks for the travelling wave described in the travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>. The R version matches both, and the program turns out to have a bug. The model has a travelling wave, but in booms it moves up the market, not down.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England or the authors of SWP 976. The paper’s values come from its tables and text, or are read off its charts to about 0.1–0.2 points. The rental market is part of the model, but its results are left out.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">1.7%</div>
+        <p class="label">The R version matches the paper</p>
+        <p>The largest difference from the paper’s Tables 3 and 4, for the average price in busts in the benchmark.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">1.4%</div>
+        <p class="label">It also matches the original program</p>
+        <p>The largest difference between the two programs’ averages, for buy-to-let lending. The model is random, so small differences are expected.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">25%</div>
+        <p class="label">The original has a bug</p>
+        <p>How often an investor’s savings are exactly on the target the program checks them against, so that a rounding error decides whether they can buy.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">Up, not down</div>
+        <p class="label">The model’s wave goes the wrong way</p>
+        <p>In the travelling wave paper’s data, the fastest growth moves down from the highest-priced homes to the lowest-priced while prices rise. In the model’s booms, it moves up instead. It only moves down around the end of a bust.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The model was rewritten in R, and its results were compared with the paper’s and with the original program’s. Then the travelling wave paper’s own code was used to look for the wave in the model’s sales.</p>
+    </div>
+    <dl class="method">
+      <dt>The model</dt>
+      <dd>Each household has an age, an income and savings, and some want to be landlords. They rent, buy and sell homes, take out mortgages, grow older and die, and new households take their place. Homes differ only in quality, in 42 bands. Home buyers decide what to pay from their income, within the bank’s limits, and buy the best home they can afford. Landlords buy the home with the highest rent for its price. Sellers start from recent prices for similar homes and cut the price if the home doesn’t sell. Everyone expects prices to grow at 0.44 times their average rate over the last two years, less 0.7 points a year. These expectations create booms and busts, without any outside shocks.</dd>
+      <dt>The R version</dt>
+      <dd>It follows the authors’ <a href="https://github.com/INET-Complexity/housing-model">Java program</a> (commit 4e89f5e, MIT licence) step by step, and uses its settings and data.</dd>
+      <dt>The original program</dt>
+      <dd>The Java program, unchanged. For the bug below, lines that only count how often savings are on the target were added to a copy, which gives the same results. All of its results are saved, so Java isn’t needed.</dd>
+      <dt>Runs</dt>
+      <dd>The model uses random numbers, so every run is different. The results are averages over many runs: 32 of the benchmark, which has neither policy, and 16 of each policy. Each run lasts 2,000 months, and the paper’s statistics use the last 1,000, once the model has settled.</dd>
+      <dt>Scaling up to the UK</dt>
+      <dd>With 10,000 households, about 38 homes are sold in the model each month. Each household stands for 2,644 of the UK’s 26.4 million, so that is about 100,000 sales a month for the whole country. The paper scales up its figures in the same way.</dd>
+      <dt>Growth</dt>
+      <dd>Growth is measured as in the travelling wave paper, with its own code. It is the 12-month log return of each price decile’s monthly median price, smoothed with a 13-month moving average.</dd>
+      <dt>Heat maps</dt>
+      <dd>They are drawn with the travelling wave paper’s own code. Each decile needs sales in every month, and with 10,000 households some months have none. So the heat maps use four runs with 50,000 households, which buy about 200 homes a month. SWP 976’s authors tested their model with up to two million. By the program’s own rule, a model this size has 210 quality bands instead of 42, so that each still has about one sale a month. As a check, four more runs keep the published model’s 42. Both versions behave like the published model. Their house price indices vary about as much (standard deviations of 0.20 with 210 bands and 0.19 with 42, against 0.20), and their average sale prices are 2.5% and 0.1% higher.</dd>
+      <dt>The travelling wave paper’s data</dt>
+      <dd>Price per square metre, including stamp duty, in England and Wales from January 1995 to September 2026, from the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>. Homes in the model have no floor area, so its deciles are based on price.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="paper-h">
+    <div class="head">
+      <p class="eyebrow">The paper’s statistics</p>
+      <h2 id="paper-h">The R version matches Tables 3 and 4 to within 1.7%</h2>
+      <p class="prose">SWP 976 runs its model with no new policy (the benchmark), with a loan-to-value (LTV) cap of 85%, and with a loan-to-income (LTI) limit of 3.35, which 15% of new loans can exceed. The R version matches all three. Its average LTV, LTI and debt-to-income ratios are within 0.6% of the paper’s, and its prices are within 1.7%. The shares of high-LTV and high-LTI loans match too, except for one that depends on rounding.</p>
+      <p class="prose">Two of the paper’s numbers depend on how the original program calculates them:</p>
+      <ul class="points">
+        <li><strong>Approvals and transactions.</strong> The program rounds each six-month average down to a whole number before scaling it up to the UK, which takes about 1,100 a month off. The table rounds the R version’s the same way. Doing the same to the original’s raw numbers gives exactly the figures it saves.</li>
+        <li><strong>High LTI loans under the LTI limit.</strong> The paper says that 25.9% of home movers’ loans are at 3.35 or more. Many of them are at exactly 3.35. The program saves its numbers rounded to the penny, which pushes about half of these just below 3.35. With no rounding, the R version’s share is 31.9%. Rounded in the same way, it is 26.0%. Only 19.0% are clearly above the limit.</li>
+      </ul>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>SWP 976 and the R version, averages over their runs</caption>
+        <thead>
+          <tr><th>Statistic</th><th>Benchmark, paper</th><th>Benchmark, R</th><th>LTV cap, paper</th><th>LTV cap, R</th><th>LTI limit, paper</th><th>LTI limit, R</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="7">Table 3</th></tr>
+          <tr><td>Loan-to-value (%)</td><td class="n post">65.8</td><td class="n">65.9</td><td class="n post">63.6</td><td class="n">63.6</td><td class="n post">63.3</td><td class="n">63.3</td></tr>
+          <tr><td>Loan-to-income</td><td class="n post">2.84</td><td class="n">2.84</td><td class="n post">2.71</td><td class="n">2.71</td><td class="n post">2.40</td><td class="n">2.40</td></tr>
+          <tr><td>Mortgage approvals a month</td><td class="n post">51,898</td><td class="n">51,551</td><td class="n post">50,085</td><td class="n">50,155</td><td class="n post">52,100</td><td class="n">51,584</td></tr>
+          <tr><td>Debt-to-income (%)</td><td class="n post">98.0</td><td class="n">98.4</td><td class="n post">89.1</td><td class="n">89.3</td><td class="n post">87.9</td><td class="n">87.3</td></tr>
+          <tr><td>Housing transactions a month</td><td class="n post">100,006</td><td class="n">99,447</td><td class="n post">100,433</td><td class="n">100,549</td><td class="n post">100,500</td><td class="n">99,993</td></tr>
+          <tr><td>Average sale price (£)</td><td class="n post">171,768</td><td class="n">171,789</td><td class="n post">166,473</td><td class="n">167,629</td><td class="n post">164,655</td><td class="n">164,898</td></tr>
+          <tr class="group"><th colspan="7">Table 4: average price in booms and busts (£ thousand)</th></tr>
+          <tr><td>Average price in booms</td><td class="n post">201.5</td><td class="n">200.8</td><td class="n post">191.1</td><td class="n">190.9</td><td class="n post">189.1</td><td class="n">188.1</td></tr>
+          <tr><td>Average price in busts</td><td class="n post">141.7</td><td class="n">144.1</td><td class="n post">141.3</td><td class="n">143.5</td><td class="n post">139.7</td><td class="n">141.0</td></tr>
+          <tr class="group"><th colspan="7">Shares of risky owner-occupier loans (%)</th></tr>
+          <tr><td>First-time buyers, high loan-to-value (%)</td><td class="n post">52.0</td><td class="n">52.3</td><td class="n post">45.0</td><td class="n">45.1</td><td class="n post">46.0</td><td class="n">45.5</td></tr>
+          <tr><td>Home movers, high loan-to-value (%)</td><td class="n post">27.8</td><td class="n">28.2</td><td class="n post">26.5</td><td class="n">26.5</td><td class="n post">22.0</td><td class="n">21.7</td></tr>
+          <tr><td>First-time buyers, high loan-to-income (%)</td><td class="n post">30.3</td><td class="n">30.3</td><td class="n post">–</td><td class="n">23.0</td><td class="n post">7.9</td><td class="n">7.9</td></tr>
+          <tr><td>Home movers, high loan-to-income (%)</td><td class="n post">42.3</td><td class="n">42.5</td><td class="n post">–</td><td class="n">42.0</td><td class="n post">25.9</td><td class="n">31.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="Figures/ABM%20Figure%202.png" width="2400" height="1736" alt="Seven small bar charts comparing the paper's model, in grey, with the R version, in blue: shares of owner-occupier mortgages by loan-to-value, loan-to-income, price-to-income and the borrower's age, shares of high loan-to-value and high loan-to-income loans by price fifth, and investors by number of investment properties. Almost every pair of bars is the same height. The exceptions are small: the R version has slightly more mortgages at 80 to 90 per cent loan-to-value, and far fewer investors with 25 or more properties.">
+      <figcaption>SWP 976’s Figure 2, without its rental panel (g). The black lines on the R version’s bars are 95% intervals over its 32 runs. The largest difference is 1.3 points (mortgages with a loan-to-value ratio of 80–90%).</figcaption>
+    </figure>
+    <figure>
+      <img src="Figures/ABM%20Figure%203.png" width="2400" height="1736" alt="Three bar charts of deviation from the long-run average in booms, above zero, and in busts, below zero, for mortgage approvals, housing transactions and house prices. Each shows the benchmark, the loan-to-value cap and the loan-to-income limit, with the paper's model in grey beside the R version in blue. The pairs are close. Both policies make the swings smaller: approvals move by about 33 to 35 per cent in the benchmark and about 24 to 27 per cent under either policy, and prices by about 16 to 18 per cent and 14 to 15 per cent.">
+      <figcaption>SWP 976’s Figure 3: differences from the average in booms (above zero) and busts (below zero).</figcaption>
+    </figure>
+    <p class="note prose">One bar can’t be reproduced. In the paper’s Figure 2(h), 0.9% of investors have 25 or more properties. In the original program it is 0.2–0.3%, even in runs of 10,000 months, and in the R version it is 0.2%. Nothing here explains the difference.</p>
+  </section>
+
+  <section aria-labelledby="original-h">
+    <div class="head">
+      <p class="eyebrow">The original program</p>
+      <h2 id="original-h">The R version matches the original, apart from slightly less buy-to-let activity</h2>
+      <p class="prose">Both programs were run 64 times. Because every run is different, their averages would differ a little even if the programs did exactly the same thing. The last column of the table shows how big a difference could easily be down to chance. Every average in the table is within 1.4% of the original’s. Only the two in bold differ by more than chance easily explains: the R version has 1.1% fewer buy-to-let mortgages and 0.7% fewer active investors. Its buy-to-let lending, 1.4% lower, is borderline. The bug described below explains all three.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>The two programs’ averages over 64 runs each (a month, for 10,000 households)</caption>
+        <thead>
+          <tr><th>Statistic</th><th>Original</th><th>R version</th><th>Difference</th><th>Could be chance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>House price index, average</td><td class="n post">0.858</td><td class="n">0.862</td><td class="n">+0.4%</td><td class="n">±0.7%</td></tr>
+          <tr><td>House price index, standard deviation</td><td class="n post">0.196</td><td class="n">0.198</td><td class="n">+1.1%</td><td class="n">±3.5%</td></tr>
+          <tr><td>Sales</td><td class="n post">38.2</td><td class="n">38.3</td><td class="n">+0.1%</td><td class="n">±0.4%</td></tr>
+          <tr><td>Sales to first-time buyers</td><td class="n post">10.4</td><td class="n">10.5</td><td class="n">+0.2%</td><td class="n">±0.4%</td></tr>
+          <tr><td>Sales to buy-to-let investors</td><td class="n post">8.65</td><td class="n">8.62</td><td class="n">−0.3%</td><td class="n">±0.7%</td></tr>
+          <tr><td>New mortgages</td><td class="n post">20.2</td><td class="n">20.1</td><td class="n">−0.3%</td><td class="n">±0.5%</td></tr>
+          <tr><td>New mortgages to first-time buyers</td><td class="n post">9.0</td><td class="n">9.0</td><td class="n">0.0%</td><td class="n">±0.4%</td></tr>
+          <tr class="key"><td>New buy-to-let mortgages</td><td class="n post">4.66</td><td class="n">4.61</td><td class="n">−1.1%</td><td class="n">±0.7%</td></tr>
+          <tr><td>New buy-to-let lending (£ thousand)</td><td class="n post">523</td><td class="n">516</td><td class="n">−1.4%</td><td class="n">±1.4%</td></tr>
+          <tr><td>Mortgage rate (%)</td><td class="n post">3.49</td><td class="n">3.49</td><td class="n">0.0%</td><td class="n">±0.1%</td></tr>
+          <tr><td>Owner-occupiers</td><td class="n post">5,448</td><td class="n">5,461</td><td class="n">+0.2%</td><td class="n">±0.3%</td></tr>
+          <tr class="key"><td>Active buy-to-let investors</td><td class="n post">797</td><td class="n">791</td><td class="n">−0.7%</td><td class="n">±0.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="bug-h">
+    <div class="head">
+      <p class="eyebrow">A bug in the original program</p>
+      <h2 id="bug-h">A rounding error decides which investors can buy</h2>
+      <p class="prose">Two of the program’s rules clash:</p>
+      <ul class="points">
+        <li><strong>Spending.</strong> Each household has a target for its savings. Once its savings are near the target, the household spends just enough each month to move them halfway there, whatever its income. This is meant to make savings approach the target from below or above (Appendix A.3 of the paper). With a steady income, they settle exactly on it after about four years.</li>
+        <li><strong>Buying.</strong> An investor can only buy a property if their savings are at least that target. The paper doesn’t mention this rule.</li>
+      </ul>
+      <p class="prose">So once an investor’s savings have settled, they should be exactly equal to the target. But a computer only stores so many digits, so rounding can leave them a tiny fraction of a penny below it, and then the investor can’t buy. This isn’t rare. In 25% of the checks in the original program (25% in the R version), the investor’s savings are on the target to within a billionth of a pound. Rounding puts 45% of these just below it (47% in the R version). Among investors who don’t own an investment property yet, 48% of checks are on the target, and 56% of those fail. With no rounding at all, savings rising towards the target would never quite reach it, so the rule would always stop those investors from buying.</p>
+      <p class="prose">This has large effects. In the R version, moving the check by a millionth of a pound, so that either none or all of these investors can buy, changes buy-to-let mortgages by −40% or +24%, and the index’s volatility by −34% or +5%:</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>What the bug does, for investors whose savings have settled on the target</caption>
+        <thead>
+          <tr><th>Statistic</th><th>As it is</th><th>If none could buy</th><th>If all could buy</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Buy-to-let mortgages a month</td><td class="n">4.63</td><td class="n">2.80 (−40%)</td><td class="n">5.73 (+24%)</td></tr>
+          <tr><td>Buy-to-let lending a month (£ thousand)</td><td class="n">518</td><td class="n">276 (−47%)</td><td class="n">680 (+31%)</td></tr>
+          <tr><td>Active investors (% of households)</td><td class="n">7.9</td><td class="n">6.0 (−24%)</td><td class="n">9.0 (+13%)</td></tr>
+          <tr><td>House price index, average</td><td class="n">0.862</td><td class="n">0.802 (−7%)</td><td class="n">0.893 (+4%)</td></tr>
+          <tr><td>House price index, standard deviation</td><td class="n">0.202</td><td class="n">0.134 (−34%)</td><td class="n">0.212 (+5%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>The program’s version history shows how the rules came to clash:</p>
+      <ul class="points">
+        <li><strong>At first,</strong> investors needed savings of only 75% of their target. A note beside the setting says that the rule isn’t in the article.</li>
+        <li><strong>In November 2019,</strong> the spending rule <a href="https://github.com/INET-Complexity/housing-model/commit/c526eade7806dfb967ad5ffc06cc297b742cd3ae">was changed</a>, so savings now settle exactly on the target. Before, as the note on the change says, they ended up a month’s disposable income above it.</li>
+        <li><strong>In April 2020,</strong> the buying rule <a href="https://github.com/INET-Complexity/housing-model/commit/6f41e972c436953fde1236cc7df5513150cab6d8">was removed</a>. A note says that the model gave better results without it.</li>
+        <li><strong>In September 2020,</strong> the buying rule <a href="https://github.com/INET-Complexity/housing-model/commit/7c7a2785f1ddeaa09951800e807c08a5374d440c">came back</a>, but without the 75%, so investors now need the whole target. A note in <a href="https://github.com/INET-Complexity/housing-model/blob/4e89f5e277cdba4b4ef0c08254e5731e19bd51c3/src/main/java/housing/HouseholdBehaviour.java#L346-L352">the current code</a> asks whether to keep the rule.</li>
+      </ul>
+      <p>The fix would be to bring back the 75%, or to remove the rule again. Either would change the model’s results, so its settings would need to be chosen again. The R version keeps the bug, so that it matches the paper. The bug also explains why the R version has slightly less buy-to-let activity than the original. The two programs do the same sums, but not always in the same order, so they round differently. Savings are on the target as often in both, but the R version rounds 2 percentage points more of them below it. Going by the table above, that should mean 1.0–1.5% fewer buy-to-let mortgages, and the R version has 1.1% fewer. The differences in buy-to-let lending and active investors fit too.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="wave-h">
+    <div class="head">
+      <p class="eyebrow">The travelling wave</p>
+      <h2 id="wave-h">The model has a travelling wave, but in booms it moves up, not down</h2>
+      <p class="prose">The first figure is the travelling wave paper’s, drawn with its own code from its data and from the model’s sales. Each row of its heat maps is a price decile, with the highest at the top. Red is the fastest growth that month, and blue the slowest. When prices are falling, the fastest growth is the smallest fall.</p>
+      <ul class="points">
+        <li><strong>The data (left).</strong> While prices rise, the red bands slope down. The fastest growth starts with the highest-priced homes and moves down to the lowest-priced, once in the early 2000s and again in the late 2010s.</li>
+        <li><strong>The model (right).</strong> The red bands zigzag. In each boom, they slope up: the fastest growth starts in the lower deciles and reaches the highest about three years later. Around the end of a bust, they slope down, back to the lower deciles. The booms and busts are also much bigger than in the data.</li>
+        <li><strong>Fixed groups (bottom row).</strong> Price deciles could change just because different homes are being sold. As a check, the bottom row uses groups that don’t change over time: ten groups of Local Authorities in the data, as in the travelling wave paper, and ten groups of quality bands in the model. The red bands still slope down in the data and up in the model’s booms, although with fewer sales in each group the model’s are less clear.</li>
+      </ul>
+      <p class="prose">This isn’t just one run. The second figure shows each decile’s average growth rank over the model’s complete cycles: 23 with 210 quality bands, and 24 with the published model’s 42. The two look almost the same, and both have a V shape. With 210 bands, the fastest growth moves down around the end of a bust, from the tenth decile a year before the cycle starts to the sixth at its start and the third a year after it. Then, as prices rise, it moves back up, to the fourth, seventh and ninth deciles two, three and four years after the start, and soon reaches the tenth. In the data’s two cycles, it moves from the tenth decile down to the first while prices rise, over about three or four years.</p>
+    </div>
+    <figure>
+      <img src="Figures/ABM%20growth%20rank.png" width="2400" height="1736" alt="Six charts in two columns, for England and Wales on the left and the model on the right. The top row is line charts of annual log returns for ten price deciles. The data's returns mostly stay between 0 and 0.35, with a fall to about minus 0.14 in 2009. The model's swing much more widely, from about minus 0.5 to 0.6, with a boom about every ten years. The middle row is heat maps of each decile's growth rank, with the highest decile at the top. In the data, red bands, the fastest growth, slope down from the highest decile to the lowest, from late 2000 to 2003 and from late 2014 to early 2019. In the model, red bands zigzag. They slope up during each boom, from the lower deciles to the highest, for example from year 6 to year 9, year 17 to year 20 and year 26 to year 30. Around the end of a bust they slope back down, for example from year 15 to year 17. The bottom row is the same for ten groups of Local Authorities in the data, with the same downward bands, and for ten groups of quality bands in the model, where the upward bands in booms are noisier.">
+      <figcaption>The travelling wave paper’s figure, drawn by its own code: annual log returns by price decile (top), and the rank of each decile’s growth each month (middle; red is fastest, blue slowest, and the highest decile is at the top). The bottom row is the same, but by ten groups of Local Authorities for the data and ten groups of quality bands for the model. Left: the travelling wave paper’s data. Right: the model’s first run with 50,000 households and 210 quality bands, from month 500, for the same number of months. A group of quality bands with no sales in a month (1.3% of the time) keeps its last median price.</figcaption>
+    </figure>
+    <figure>
+      <img src="Figures/ABM%20average%20cycle.png" width="2400" height="1736" alt="Four heat maps of each price decile's growth rank by year since the start of a cycle, from three years before it to eleven years after, with the highest decile at the top. Red is the fastest growth and blue the slowest. The top two are the data's cycles, from July 1996 and August 2009. In both, the highest decile grows fastest for the first four or five years. Then a red band slopes down to the lowest decile, which it reaches after about seven years in the first cycle and nine in the second. Black bars, which mark falling prices, cover only the bust before the second cycle and ten months of 2011. The bottom two are the model's averages, with 210 and with 42 quality bands, and look almost the same. Each has a V-shaped red band. It slopes down from the highest decile, in the two years before the start, to the second or third decile about a year after it. Prices fall until about five months after the start. The band then slopes up as prices rise, and reaches the highest decile just over four years after the start. After that, the lower deciles grow fastest, until prices fall again and the highest decile falls least.">
+      <figcaption>The growth rank of each decile (red is fastest, blue slowest), by years since the start of a cycle (dashed line). Top: the travelling wave paper’s two cycles. Its data have no growth rates before July 1996, so the first has no earlier years. Bottom: the model’s average over its complete cycles, which makes the colours paler. A cycle starts as the travelling wave paper’s second one does, in the first month in which any decile grows again after all have fallen. Black bars mark falling prices, when the ten deciles’ average growth is below zero.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="add-h">
+    <div class="head">
+      <p class="eyebrow">The travelling wave paper</p>
+      <h2 id="add-h">What it would take to make the wave move down in booms</h2>
+      <p class="prose">The model already has a wave, but it doesn’t have the travelling wave paper’s reasons for it to move down in booms. Adding them would be a project of its own, not a small change. It would need:</p>
+      <ul class="points">
+        <li><strong>Home buyers who look for value.</strong> The travelling wave paper proposes that once a segment’s price has risen, the one just below it becomes better value, so buyers move down to it. In the model, they buy the best home they can afford. The change to the code would be small, but it would affect every home sale.</li>
+        <li><strong>Lending that follows growth.</strong> The travelling wave paper proposes that lenders lend more where prices are growing fastest. The model’s bank has the same limits and interest rates for every part of the market.</li>
+        <li><strong>Land and rebuild costs.</strong> The travelling wave paper proposes that the wave starts at the top because that’s where land makes up the largest share of a home’s price, and that crashes start at the bottom, where land is worth nothing, so high prices can’t last. In the model, homes have no land value or rebuild cost, only a quality. The model would need both, as well as lenders and buyers who react when prices at the bottom can’t be sustained. The travelling wave paper doesn’t have data on rebuild costs.</li>
+        <li><strong>Starting prices.</strong> The model’s homes start with prices from a log-normal distribution. In the travelling wave paper’s data, prices are close to log-logistic.</li>
+        <li><strong>New settings.</strong> These changes would alter the booms and busts that the settings were chosen to match. SWP 976 tried 26,730 combinations of settings, running each 10 times for 3,500 months. Repeating that in R would take roughly four months on eight processor cores.</li>
+      </ul>
+      <p class="prose">The first change could be tested on its own, to see whether it turns the wave around in booms.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="caveats-h">
+    <div class="head">
+      <h2 id="caveats-h">Caveats</h2>
+    </div>
+    <ul class="points">
+      <li><strong>Settings.</strong> SWP 976’s tables and its authors’ program disagree on two settings. The interest cover ratio for buy-to-let loans is 1.25 in the tables and 1.2 in the program. The weight that moving averages give to values more than a year old is 0.14 in the tables and 0.25 in the program. This page uses the program’s.</li>
+      <li><strong>Figures read off charts.</strong> The paper’s values for its Figures 2 and 3 are read off its charts. For house prices, those in Figure 3 match its Table 4 to within 0.1 points.</li>
+      <li><strong>Other versions of the model.</strong> The wave was only looked for in the model with the program’s settings and 50,000 households. Other settings or rules might behave differently.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>Agent-based model of the UK housing market.R</code> (about half a minute once its simulations are saved, and about an hour and a quarter on 8 cores the first time), with the R version of the model, <code>abm_data.R</code> and <code>abm_model.R</code>, beside it. Sources: SWP 976; its authors’ Java program and data, <a href="https://github.com/INET-Complexity/housing-model">INET-Complexity/housing-model</a> (commit 4e89f5e, MIT licence, © 2016 Daniel Tang and © 2017 Adrian Carro), and that program’s own results; HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026).</p>
+    <p>Original paper: Carro, Hinterschweiger, Uluc and Farmer, <a href="https://www.bankofengland.co.uk/working-paper/2022/heterogeneous-effects-and-spillovers-of-macroprudential-policy-in-model-of-uk-housing-market">Staff Working Paper 976</a>, Bank of England, April 2022. Views in it are its authors’ own and may not be those of the Bank of England or its committees.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>. The R version of the model is a translation of MIT-licensed code. That licence, with its copyright notice, is in the same folder as the R version.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>

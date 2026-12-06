@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A new framework for monitoring risks in the UK housing market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank Underground post of 24 September 2026</p>
+    <h1>A new framework for monitoring risks in the UK housing market</h1>
+    <div class="prose">
+      <p class="lede">The <a href="https://bankunderground.co.uk/2026/09/24/a-new-framework-for-monitoring-risks-in-the-uk-housing-market/">Bank Underground post of this title</a>, by Tihana Škrinjarić, presents the Bank of England’s house price-at-risk model. Quantile regressions of house price growth over the next year on thirteen macro-financial predictors give the whole range of outcomes, from the 5th to the 95th percentile, and the 5th percentile measures the risk of a large fall. This page re-runs the post’s three charts on the median price per square metre including stamp duty of 24.7 million sales in England and Wales, from 1995 to September 2026, beyond the post’s charts, which end in early 2025. It also fits the regional model to each of ten price deciles.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England. The post’s coefficients come from Table 1 of its <a href="https://www.bankofengland.co.uk/working-paper/2026/developing-a-house-price-at-risk-framework-for-the-uk">working paper</a>. Its Chart 1 line and Chart 3 bars are read off the images to about ±0.3 and ±0.1 percentage points, and Chart 2’s peaks by eye. The data run to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">−3.3 pp</div>
+        <p class="label">Mortgage rates drive the downside risk</p>
+        <p>Change in the 5th percentile of growth a year ahead for a one standard deviation rise in mortgage rates over the past year. The post: −2.3. Rising rates make a large fall more likely in 8 of 10 regions too.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">0.1 pp</div>
+        <p class="label">Exuberance drops out</p>
+        <p>The post’s largest coefficient, 6.1, on a test for explosive price growth. On these data and this shorter sample it carries no weight, and neither does the credit-to-GDP gap.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−17.2%</div>
+        <p class="label">The 2009 tail risk is matched</p>
+        <p>The fitted 5th percentile of growth in the year to 2009 Q2. The post: −18.2% in the same quarter. Over 1999–2025 the two lines have a correlation of 0.63.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">47%</div>
+        <p class="label">Beyond the post’s data: a fall is close to even odds</p>
+        <p>The probability that prices are lower in 2027 Q1 than a year before, with a 5th percentile of −7.4% and a median of 0.0%. Share prices, falling sales and policy uncertainty weigh most.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The model follows the post and Škrinjarić’s <a href="https://www.bankofengland.co.uk/working-paper/2026/developing-a-house-price-at-risk-framework-for-the-uk">Staff Working Paper 1,193</a>, “Developing a house price-at-risk framework for the UK”. The post’s prices are the Nationwide indices for the UK and its regions, and its lines start in 1981. Here the prices are the median price per square metre including stamp duty, which is available from 1995.</p>
+    </div>
+    <dl class="method">
+      <dt>House prices</dt>
+      <dd>The monthly median price per square metre, including stamp duty, of Land Registry sales matched to Energy Performance Certificates in England and Wales: the measure of the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>. It is computed for all sales, each region and each price decile (each month’s sales ranked by price per square metre), and averaged over the quarter in logs. The outcome is growth over the next four quarters.</dd>
+      <dt>Sample</dt>
+      <dd>Predictors from 1998 Q1, when all of them exist, to 2025 Q3: 111 quarters, with outcomes to 2026 Q3. The post’s sample starts in the 1980s and includes the early-1990s bust.</dd>
+      <dt>Predictors</dt>
+      <dd>The thirteen of the post’s Model 7, in five groups (the table below lists them). Growth rates and changes are on a year earlier, and each predictor is standardised, so a coefficient is the change in growth, in percentage points, for a one standard deviation move. Price-to-income growth stands in for the working paper’s price-to-rent ratio. Exuberance is the backward sup ADF statistic of Phillips, Shi and Yu (2015), which rises when prices grow explosively, computed on the seasonally adjusted price index.</dd>
+      <dt>Model</dt>
+      <dd>Quantile regressions at the 5th, 25th, 50th, 75th and 95th percentiles. Each outcome overlaps the next three, so standard errors come from a block bootstrap that resamples runs of four quarters (999 resamples). Where the fitted percentiles cross they are sorted.</dd>
+      <dt>Distribution</dt>
+      <dd>Each quarter, a skewed t distribution fitted to the five percentiles by least squares, as in the post. The probability of a fall is its share below zero.</dd>
+      <dt>Regions and deciles</dt>
+      <dd>The working paper’s regional model (its Appendix 14, model A) at the 5th percentile, fitted separately to each region of England, Wales and each price decile, each with its own prices, sales and exuberance. Income growth (real GDP per head) and housing supply (investment in dwellings relative to its trend) are national, as there are no quarterly regional series to 2026.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="t1-h">
+    <div class="head">
+      <p class="eyebrow">The model</p>
+      <h2 id="t1-h">Four of the post’s tail risks hold</h2>
+      <p class="prose">At the 5th percentile, four coefficients have the post’s sign and are significant here too: a rise in mortgage rates and strong share price growth both raise the risk of a large fall, while higher inflation and growing sales lower it. Financial stress keeps its sign but loses significance. Exuberance and the credit-to-GDP gap, both strongly significant in the post, carry no weight, and policy uncertainty, GDP growth and price-to-income growth reverse.</p>
+      <p class="prose">The sample is the main difference. The post estimates fourteen parameters on four decades. Here they rest on 111 overlapping quarters with two large falls, 2008–09 and 2023–24, and the fitted 5th percentile passes close to the worst outcomes. Predictors that moved together in those episodes, such as mortgage rates and inflation in 2022, share their effect unevenly.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Model 7: growth a year ahead, percentage points per standard deviation</caption>
+        <thead>
+          <tr><th>Predictor</th><th class="l">Group</th><th>5th, here</th><th>5th, post</th><th>Median, here</th><th>Median, post</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mortgage rate change</td><td class="l">Financial</td><td class="n">−3.3**</td><td class="n post">−2.3***</td><td class="n">−2.5**</td><td class="n post">−1.6**</td></tr>
+          <tr><td>Share price growth</td><td class="l">Financial</td><td class="n">−3.5**</td><td class="n post">−2.0***</td><td class="n">−2.4*</td><td class="n post">−2.6***</td></tr>
+          <tr><td>CPI inflation</td><td class="l">Financial</td><td class="n">4.9*</td><td class="n post">3.5**</td><td class="n">3.5*</td><td class="n post">3.2</td></tr>
+          <tr><td>Transactions growth</td><td class="l">Other</td><td class="n">2.1*</td><td class="n post">2.3***</td><td class="n">0.2</td><td class="n post">1.3**</td></tr>
+          <tr><td>Financial stress (CISS)</td><td class="l">Financial</td><td class="n">−2.6</td><td class="n post">−2.1***</td><td class="n">−0.7</td><td class="n post">0.9</td></tr>
+          <tr><td>Housing investment growth</td><td class="l">Supply</td><td class="n">1.9</td><td class="n post">1.2*</td><td class="n">2.0</td><td class="n post">−1.1</td></tr>
+          <tr><td>Oil price growth</td><td class="l">Supply</td><td class="n">−2.4</td><td class="n post">−0.8</td><td class="n">−2.6**</td><td class="n post">−0.7</td></tr>
+          <tr><td>Consumer confidence</td><td class="l">Other</td><td class="n">2.4</td><td class="n post">0.04</td><td class="n">4.0**</td><td class="n post">1.9**</td></tr>
+          <tr class="group-start"><td>Exuberance</td><td class="l">Exuberance</td><td class="n">0.1</td><td class="n post">6.1***</td><td class="n">−1.7</td><td class="n post">4.3***</td></tr>
+          <tr><td>Credit-to-GDP gap</td><td class="l">Financial</td><td class="n">0.1</td><td class="n post">−2.4***</td><td class="n">1.8</td><td class="n post">−1.8**</td></tr>
+          <tr><td>Policy uncertainty</td><td class="l">Other</td><td class="n">−1.8</td><td class="n post">1.1**</td><td class="n">−0.9</td><td class="n post">−0.6</td></tr>
+          <tr><td>Real GDP growth</td><td class="l">Demand</td><td class="n">−2.3</td><td class="n post">1.3</td><td class="n">−0.8</td><td class="n post">4.0**</td></tr>
+          <tr><td>Price-to-income growth (post: price-to-rent)</td><td class="l">Financial</td><td class="n">1.7</td><td class="n post">−0.9</td><td class="n">1.8</td><td class="n post">0.4</td></tr>
+          <tr class="group-start"><td>Constant</td><td class="l"></td><td class="n">−0.6</td><td class="n post">−0.9</td><td class="n">5.3***</td><td class="n post">7.0***</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Above the line, the coefficients that keep the post’s sign at the 5th percentile; below it, those that lose their weight or change sign. Significance: * 10%, ** 5%, *** 1%. The post’s values are the working paper’s, times 100. Its table has two share price rows, each filled for four of its eight models; the third value is taken as Model 7’s. The pseudo R² is 0.57 at the 5th percentile and 0.41 at the median. In 4 of the 111 quarters growth fell below the fitted 5th percentile, against 5.5 expected.</p>
+  </section>
+
+  <section aria-labelledby="c1-h">
+    <div class="head">
+      <p class="eyebrow">Chart 1</p>
+      <h2 id="c1-h">The tail risk peaks in the same falls, for partly different reasons</h2>
+      <p class="prose">The fitted 5th percentile reaches its lowest points in the post’s two episodes: −17.2% in the year to 2009 Q2 (the post: −18.2%, the same quarter) and −10.1% in the year to 2023 Q4 (the post: −11.7%, a quarter earlier). It also dips in 2001 and 2018, as the post’s does. It misses most of the post’s trough of 2021 Q1, which reflects the predictors at the start of the pandemic.</p>
+      <p class="prose">The 2009 risk comes from supply (−6.8 points, mostly the oil price spike of 2008), the other group (−5.5: falling sales and confidence) and financial conditions (−4.3, mostly financial stress). In 2023 the financial group nets to almost nothing: the jump in mortgage rates in 2022 contributes −16.1 points, but inflation, which jumped with it, +20.2. The risk shows up instead in low consumer confidence (−7.7) and high policy uncertainty (−3.2).</p>
+    </div>
+    <figure>
+      <img src="Figures/Tail%20risk%20decomposition.png" width="2400" height="1736" alt="Stacked bar chart of contributions to the fitted 5th percentile of annual growth a year ahead, 1999 to 2027 Q1, with lines for the fitted 5th percentile, observed growth and the post's 5th percentile. The fitted line falls to minus 17 per cent in 2009 Q2, close to the post's minus 18 per cent, and to minus 10 per cent in 2023 Q4. Positive financial contributions dominate 2002 to 2005; in 2009 the supply, financial and other contributions are all negative; in 2023 and 2024 large negative other contributions are partly offset by positive financial ones. Observed growth peaks at 25 per cent in 2003 and 21 per cent in 2022.">
+      <figcaption>Contributions of each group of predictors to the fitted 5th percentile of growth over the year to the quarter shown, in percentage points; the grey bar is the constant. Grey shading marks quarters whose prices were lower than a year before. Values after the dashed line, 2026 Q3, are forecasts.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Lowest fitted 5th percentile in each episode, growth over the year to the quarter (%)</caption>
+        <thead>
+          <tr><th>Episode</th><th>Here</th><th>Post</th><th>Observed growth, lowest</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2000–02</td><td class="n">−8.6 in 2001 Q1</td><td class="n post">−7.5 in 2000 Q4</td><td class="n">9.1 in 2000 Q4</td></tr>
+          <tr><td>2008–10</td><td class="n">−17.2 in 2009 Q2</td><td class="n post">−18.2 in 2009 Q2</td><td class="n">−14.5 in 2009 Q1</td></tr>
+          <tr><td>2017–19</td><td class="n">−8.5 in 2018 Q1</td><td class="n post">−5.1 in 2019 Q1</td><td class="n">0.5 in 2019 Q1</td></tr>
+          <tr><td>2020–21</td><td class="n">−5.3 in 2020 Q4</td><td class="n post">−10.8 in 2021 Q1</td><td class="n">1.3 in 2021 Q3</td></tr>
+          <tr><td>2022–25</td><td class="n">−10.1 in 2023 Q4</td><td class="n post">−11.7 in 2023 Q3</td><td class="n">−3.8 in 2023 Q4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c2-h">
+    <div class="head">
+      <p class="eyebrow">Chart 2</p>
+      <h2 id="c2-h">The probability of a fall rises before both falls</h2>
+      <p class="prose">The probability that prices fall over the coming year reaches 68% for the year to 2009 Q2 and 100% for the year to 2023 Q4, against about 100% and 97% in the post. Averaged over the quarters whose prices did fall, it is 49%; over the other 96 quarters, 13%. False alarms come in 2001 (45%) and 2018 (61%); the post also has one in 2018, of about 42%. Beyond the post’s charts, the probability rose before the small falls in the years to 2025 Q2 (41%) and 2026 Q1 (73%).</p>
+      <p class="prose">The distance to the tail, the median less the 5th percentile, is narrower than the post’s in most episodes: at most 15 points, in 2009, against the post’s 24. The post’s second peak, as large as 2009’s, comes from the pandemic; here the distance to the tail barely rises in 2020–21.</p>
+    </div>
+    <figure>
+      <img src="Figures/Distance%20to%20tail%20and%20probability%20of%20a%20fall.png" width="2400" height="1736" alt="Two line charts from 1999 to 2027 Q1. Left: distance to tail, between 0 and 15 percentage points, highest at 15 in 2009 and about 12 in 2000 to 2001. Right: the probability that prices fall in the year ahead, mostly below 25 per cent, with peaks of 68 per cent in 2009, 61 per cent in 2018, 100 per cent in 2023 Q4, 89 per cent in 2024 Q1, 82 per cent in 2024 Q3 and 73 per cent in 2026 Q1, then 47 per cent for 2027 Q1.">
+      <figcaption>A year ahead, from the skewed t distribution fitted to the five percentiles each quarter. Grey shading marks quarters whose prices were lower than a year before; the dashed line is the end of the data, 2026 Q3.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Peaks in each episode</caption>
+        <thead>
+          <tr><th>Episode</th><th>Distance to tail, here (pp)</th><th>Post, about</th><th>Probability of a fall, here</th><th>Post, about</th><th>Quarters of falls</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2000–02</td><td class="n">12.0 in 2001 Q3</td><td class="n post">18</td><td class="n">45% in 2001 Q1</td><td class="n post">15%</td><td class="n">0</td></tr>
+          <tr><td>2008–10</td><td class="n">15.0 in 2009 Q1</td><td class="n post">24</td><td class="n">68% in 2009 Q2</td><td class="n post">100%</td><td class="n">6</td></tr>
+          <tr><td>2017–19</td><td class="n">9.1 in 2017 Q2</td><td class="n post">13</td><td class="n">61% in 2018 Q1</td><td class="n post">42%</td><td class="n">0</td></tr>
+          <tr><td>2020–21</td><td class="n">5.9 in 2020 Q4</td><td class="n post">24</td><td class="n">44% in 2020 Q4</td><td class="n post">35%</td><td class="n">0</td></tr>
+          <tr><td>2022–25</td><td class="n">9.0 in 2022 Q3</td><td class="n post">9</td><td class="n">100% in 2023 Q4</td><td class="n post">97%</td><td class="n">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">The post’s peaks are read by eye, to about ±2 points and ±5%; its time axis is too coarse to date them to the quarter.</p>
+  </section>
+
+  <section aria-labelledby="c3-h">
+    <div class="head">
+      <p class="eyebrow">Chart 3</p>
+      <h2 id="c3-h">Mortgage rates matter everywhere; income and supply do not split north and south</h2>
+      <p class="prose">A rise in mortgage rates lowers the 5th percentile in every region, by 2.9 to 5.3 points, and significantly in all but London and the North West. That is a larger and more uniform effect than the post’s, which ranges from +0.4 in the North East to −4.6 in London.</p>
+      <p class="prose">The post finds income growth raising the 5th percentile in London, the South East, the South West and the East, and more housing supply raising it in London and the South East. Neither pattern appears here. Housing supply has a negative coefficient in every region, significant only in the East Midlands, and income growth is negative in the South. Both predictors are national series here, so they differ between regions only through how each region’s prices responded to them.</p>
+    </div>
+    <figure>
+      <img src="Figures/Coefficients%20by%20region%20and%20price%20decile.png" width="2400" height="1736" alt="Two panels of bar charts of coefficients on the 5th percentile of growth a year ahead, for income growth, the mortgage rate change and housing supply, with the post's values as diamonds. Regions: the mortgage rate bars are between minus 2.9 and minus 5.3 everywhere, mostly significant; income bars are small, positive in the North East, Yorkshire, the Midlands and Wales and negative in the South, where the post's diamonds are positive; supply bars are small and negative. Price deciles: the mortgage rate is about minus 5 and significant in deciles 3 to 6 and about minus 1 in deciles 7 to 10; supply is significant in deciles 8 and 9 at about minus 3.5.">
+      <figcaption>Coefficients at the 5th percentile, percentage points per standard deviation. Faint bars are not significant at 10%. Diamonds are the post’s values, read off its chart; its East is the building society’s East Anglia, here the East of England. The deciles rank each month’s sales by price per square metre; 10 is the highest.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Regions: coefficients at the 5th percentile, here and in the post</caption>
+        <thead>
+          <tr><th>Region</th><th>Income, here</th><th>Post</th><th>Mortgage rate, here</th><th>Post</th><th>Supply, here</th><th>Post</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>North East</td><td class="n">1.6</td><td class="n post">−2.6</td><td class="n">−3.6**</td><td class="n post">0.4</td><td class="n">−1.6</td><td class="n post">−3.6*</td></tr>
+          <tr><td>Yorkshire and The Humber</td><td class="n">1.8</td><td class="n post">−0.4</td><td class="n">−4.6**</td><td class="n post">−1.2</td><td class="n">−0.8</td><td class="n post">−4.8*</td></tr>
+          <tr><td>North West</td><td class="n">−0.6</td><td class="n post">−0.3</td><td class="n">−2.9</td><td class="n post">−1.8*</td><td class="n">−1.4</td><td class="n post">−4.6*</td></tr>
+          <tr><td>East Midlands</td><td class="n">0.3</td><td class="n post">0.8</td><td class="n">−4.9***</td><td class="n post">−2.6*</td><td class="n">−3.4**</td><td class="n post">−5.0*</td></tr>
+          <tr><td>West Midlands</td><td class="n">0.9</td><td class="n post">−0.8</td><td class="n">−4.0**</td><td class="n post">−2.8*</td><td class="n">−0.7</td><td class="n post">−2.5*</td></tr>
+          <tr><td>East of England</td><td class="n">−2.5</td><td class="n post">4.3*</td><td class="n">−5.3**</td><td class="n post">−2.7*</td><td class="n">−1.8</td><td class="n post">−7.8*</td></tr>
+          <tr><td>South East</td><td class="n">−1.6</td><td class="n post">2.0*</td><td class="n">−4.6**</td><td class="n post">−1.8*</td><td class="n">−1.7</td><td class="n post">1.9</td></tr>
+          <tr><td>London</td><td class="n">−1.3</td><td class="n post">3.1*</td><td class="n">−3.6</td><td class="n post">−4.6*</td><td class="n">−2.0</td><td class="n post">0.8</td></tr>
+          <tr><td>South West</td><td class="n">−2.5</td><td class="n post">3.6*</td><td class="n">−4.2**</td><td class="n post">−1.2*</td><td class="n">−1.8</td><td class="n post">−2.5*</td></tr>
+          <tr><td>Wales</td><td class="n">2.2</td><td class="n post">−1.9</td><td class="n">−4.7**</td><td class="n post">−2.1*</td><td class="n">−3.4</td><td class="n post">−1.8*</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Here, * 10%, ** 5%, *** 1%. In the post’s columns, * marks a solid (significant) bar; the post does not state the level. Pseudo R² 0.40 to 0.58.</p>
+  </section>
+
+  <section aria-labelledby="deciles-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="deciles-h">Across the price distribution, mortgage rates hit the middle</h2>
+      <p class="prose">The same regional model, fitted to each of the ten price deciles, shows where in the market the risk of a large fall depends on mortgage rates. The effect is largest and significant in deciles 3 to 6, at −4.6 to −5.4 points. It is about −3.7 in the lowest two deciles and −1.1 to −1.4 in the top four, neither significant. Housing supply matters most at the top, significantly only in deciles 8 and 9. Income growth is never significant.</p>
+      <p class="aside">The travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, describes the housing cycle as a wave of relative growth that starts in the highest-priced homes and moves down the price distribution. A model of national predictors sets how large a fall could be, not the order in which segments of the market turn. The deciles’ different sensitivities show where a given shock bites hardest, while the wave is about when each segment moves.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Price deciles: coefficients at the 5th percentile</caption>
+        <thead>
+          <tr><th>Decile</th><th>Income growth</th><th>Mortgage rate change</th><th>Housing supply</th><th>Pseudo R²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 (lowest)</td><td class="n">−0.7</td><td class="n">−3.8</td><td class="n">−0.9</td><td class="n">0.33</td></tr>
+          <tr><td>2</td><td class="n">1.1</td><td class="n">−3.6</td><td class="n">−1.8</td><td class="n">0.37</td></tr>
+          <tr><td>3</td><td class="n">2.3</td><td class="n">−5.1**</td><td class="n">−0.9</td><td class="n">0.43</td></tr>
+          <tr><td>4</td><td class="n">1.8</td><td class="n">−5.4**</td><td class="n">−0.9</td><td class="n">0.44</td></tr>
+          <tr><td>5</td><td class="n">0.4</td><td class="n">−5.0**</td><td class="n">−1.8</td><td class="n">0.44</td></tr>
+          <tr><td>6</td><td class="n">0.0</td><td class="n">−4.6**</td><td class="n">−2.5</td><td class="n">0.43</td></tr>
+          <tr><td>7</td><td class="n">−0.9</td><td class="n">−1.4</td><td class="n">−2.8</td><td class="n">0.43</td></tr>
+          <tr><td>8</td><td class="n">−0.4</td><td class="n">−1.2</td><td class="n">−3.4*</td><td class="n">0.43</td></tr>
+          <tr><td>9</td><td class="n">−0.1</td><td class="n">−1.4</td><td class="n">−3.5*</td><td class="n">0.42</td></tr>
+          <tr><td>10 (highest)</td><td class="n">0.5</td><td class="n">−1.1</td><td class="n">−2.8</td><td class="n">0.36</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="beyond-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="beyond-h">The outlook to 2027 Q1</h2>
+      <p class="prose">The latest predictors, for 2026 Q1, give a 5th percentile of −7.4% for growth over the year to 2027 Q1 and a median of 0.0%, so a fall is close to even odds. A quarter earlier, the predictors of 2025 Q4 gave a milder outlook for 2026 Q4. Strong share price growth (20% over the year), falling sales and high policy uncertainty weigh most. Sales in 2026 Q1 were 38% lower than a year before, when completions were brought forward ahead of the April 2025 stamp duty changes, so part of that signal is timing. Low financial stress, mortgage rates that fell over the year and inflation a little above its average offset some of the risk.</p>
+    </div>
+    <div class="two-col">
+      <div class="table-wrap">
+        <table>
+          <caption>Growth over the year to the quarter (%)</caption>
+          <thead>
+            <tr><th>Year to</th><th>Predictors of</th><th>5th</th><th>Median</th><th>P(fall)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2026 Q4</td><td>2025 Q4</td><td class="n">−3.5</td><td class="n">2.1</td><td class="n">27%</td></tr>
+            <tr><td>2027 Q1</td><td>2026 Q1</td><td class="n down">−7.4</td><td class="n">0.0</td><td class="n">47%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Largest contributions to the 2027 Q1 5th percentile (pp)</caption>
+          <thead>
+            <tr><th>Predictor</th><th>Std. dev.</th><th>Contribution</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Share price growth</td><td class="n">1.3</td><td class="n down">−4.5</td></tr>
+            <tr><td>Transactions growth</td><td class="n">−1.4</td><td class="n down">−2.8</td></tr>
+            <tr><td>Policy uncertainty</td><td class="n">1.3</td><td class="n down">−2.3</td></tr>
+            <tr><td>Price-to-income growth</td><td class="n">−1.0</td><td class="n down">−1.7</td></tr>
+            <tr><td>Mortgage rate change</td><td class="n">−0.4</td><td class="n up">1.4</td></tr>
+            <tr><td>CPI inflation</td><td class="n">0.3</td><td class="n up">1.5</td></tr>
+            <tr><td>Financial stress (CISS)</td><td class="n">−0.6</td><td class="n up">1.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <div class="head">
+      <h2 id="checks-h">Checks and caveats</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>Checks that passed</h3>
+        <ul class="points">
+          <li>Growth fell below the fitted 5th percentile in 4 of the 111 quarters, close to the 5.5 a well-calibrated model would give.</li>
+          <li>Where growth fell, the model gave a probability of a fall of 49% on average, against 13% elsewhere.</li>
+          <li>The skewed t passes within 0.5 points of the five fitted percentiles on average (root mean square).</li>
+          <li>The fitted percentiles cross in 19 of 113 quarters, by a median of 0.6 points and at most 2.7; sorting them follows the usual practice.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Caveats</h3>
+        <ul class="points">
+          <li>Fourteen parameters on 111 overlapping quarters is a small sample for the tail of a distribution. The post’s longer sample includes the early-1990s bust, which this one cannot.</li>
+          <li>The post’s prices are Nationwide indices for the UK; these are medians for England and Wales. A median moves with the mix of homes sold more than a mix-adjusted index: it dips in 2021 Q3, and growth to 2022 Q3 reaches 21%.</li>
+          <li>In the regional models, income and housing supply are national series. Each region’s own new-build sales (HM Land Registry) were tried as its housing supply instead, on 1998–2022, since new builds are registered late after that. They move with investment in dwellings (correlations of 0.5 to 0.8) and change little: every region’s supply coefficient is then between −1.3 and +2.4, significant only in Wales, and the fit is unchanged. They were left out.</li>
+          <li>The post’s chart values are approximate readings; Table 1 is exact.</li>
+          <li>Each data release revises older records slightly, so every number here can move a little with an update.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>A new framework for monitoring risks in the UK housing market.R</code> (about 2 minutes). Sources: HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026); ONS (real GDP ABMI, investment in dwellings DFEG, CPI inflation D7G7, gross disposable income RPHQ, population EBAQ); Bank of England Database (2-year fixed mortgage rate at 75% LTV, IUMBV34); FRED (West Texas Intermediate oil price, from the US Energy Information Administration; UK share prices, from the OECD); OECD composite consumer confidence; ECB Composite Indicator of Systemic Stress for the UK; BIS credit-to-GDP gap; Baker, Bloom and Davis, <a href="https://www.policyuncertainty.com">Economic Policy Uncertainty index</a> for the UK.</p>
+    <p>Original post: Škrinjarić, <a href="https://bankunderground.co.uk/2026/09/24/a-new-framework-for-monitoring-risks-in-the-uk-housing-market/">Bank Underground, 24 September 2026</a>, and <a href="https://www.bankofengland.co.uk/working-paper/2026/developing-a-house-price-at-risk-framework-for-the-uk">Staff Working Paper 1,193</a>. Views in Bank Underground posts are their authors’ own.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>
+      Contains Bank of England data © Copyright of the Governor and Company of the Bank of England, licensed under the Open Government Licence v3.0.<br>
+      Source: OECD, ECB Data Portal, BIS and Federal Reserve Bank of St. Louis (FRED); Economic Policy Uncertainty index by Baker, Bloom and Davis.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>

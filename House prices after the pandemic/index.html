@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>House prices after the pandemic: what persisted and what changed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank Underground post of 12 November 2026</p>
+    <h1>House prices after the pandemic: what persisted and what changed</h1>
+    <div class="prose">
+      <p class="lede">The <a href="https://bankunderground.co.uk/2026/11/12/house-prices-after-the-pandemic-what-persisted-and-what-changed/">Bank Underground post of this title</a>, by Eugenio Sanchez Pelayo and Gary Harper, runs monthly hedonic regressions on Land Registry sales matched to Energy Performance Certificates. This page re-runs its four charts on an independent EPC-matched sample: 13.12 million sales in England and Wales from January 2010 to September 2026, twelve months beyond the post’s data. The post’s model is fitted twice, to log price paid as in the post and to log price per square metre including stamp duty.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England. The post’s values for its Charts 1 to 3 are read off its charts, to about ±0.01. The data run to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">+0.10</div>
+        <p class="label">The house premium persisted, and kept rising</p>
+        <p>Detached-over-flat premium on log price paid, January 2020 to September 2025, in log points. The post: +0.095. The 2021 step held, and the premium reached 0.54 by September 2026.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">+0.21</div>
+        <p class="label">Regions caught up with London since 2016</p>
+        <p>The North West’s and Wales’s narrowing gap to London, the largest of any region, as in the post (+0.18). The South East and North East moved least.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−2.4 pp</div>
+        <p class="label">The 2023–24 fall was the mix of sales</p>
+        <p>Transaction mix’s contribution to average growth of −2.2% in the unwind. The post: −2.1 of −1.8. Prices of characteristics barely fell.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−5.1%</div>
+        <p class="label">Beyond the post’s data: London flats fell</p>
+        <p>Like-for-like annual change in London flat prices, October 2025 to September 2026, against +1.2% for houses outside London. Prices overall were flat (+0.4%).</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The model, index and decomposition follow the post and its predecessor, <a href="https://www.bankofengland.co.uk/financial-stability-paper/2022/how-much-of-the-housing-price-increase-during-covid-was-driven-by-a-change-in-household-preferences">Fazio and Harper’s Financial Stability Paper 49 (2022)</a>, which documents the method. One sample and one model are estimated with two dependent variables.</p>
+    </div>
+    <dl class="method">
+      <dt>Sample</dt>
+      <dd>Land Registry Price Paid sales (category A, houses and flats) matched to one EPC each, England and Wales, January 2010 to September 2026. FSP 49’s cleaning rules, plus a known output area classification, keep 99.95% of sales.</dd>
+      <dt>Model</dt>
+      <dd>The post’s, fitted each month: property type (flats the reference), habitable rooms (1 to 8 or more; 16% imputed from the Local Authority’s mean), floor area (m²), new build, Local Authority fixed effects (317) and the 2021 Output Area Classification group (21 groups).</dd>
+      <dt>Dependent variables</dt>
+      <dd><strong>Price paid:</strong> log price paid, as in the post. <strong>£/m² incl. stamp duty:</strong> log price per square metre including stamp duty, the measure of the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>. The sales and regressors are the same, so only the dependent variable differs.</dd>
+      <dt>Regions</dt>
+      <dd>A region’s effect is the fixed-weight average of its Local Authorities’ effects, so London is the reference region.</dd>
+      <dt>Index</dt>
+      <dd>Each month’s coefficients price the previous calendar year’s sales. The mean fitted price is indexed to January 2015 = 100, smoothed by a 3-month moving average, and compared with a year earlier.</dd>
+      <dt>Decomposition</dt>
+      <dd>Annual log growth split exactly into three switches from a year earlier: the sales priced (transaction mix), the type and location coefficients, and the rest (the reference property, a London flat, plus rooms, floor area and new build). Shapley values, scaled to percentage growth.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="c1-h">
+    <div class="head">
+      <p class="eyebrow">Chart 1</p>
+      <h2 id="c1-h">The model tracks the official index, and falls further in the unwind</h2>
+      <p class="prose">Like the post’s, the price-paid index follows the ONS house price index for England and Wales through both booms, then drops well below it in late 2023 before recovering in 2025. The per-square-metre index, which includes stamp duty, falls only a little further than the ONS index.</p>
+    </div>
+    <figure>
+      <img src="Figures/Model%20HPI%20growth%20vs%20ONS.png" width="2400" height="1736" alt="Line chart of annual house price growth from 2012 to September 2026: the two model indices and the ONS UK house price index for England and Wales. The model indices track the ONS series and peak near 12 per cent in 2021 and 2022. In December 2023 the price-paid index falls to minus 6.5 per cent and the per-square-metre index to minus 3.6 per cent, against minus 3.2 per cent for ONS.">
+      <figcaption>Growth on a year earlier of the 3-month smoothed model indices and the ONS UK HPI for England and Wales (HM Land Registry, September 2026 release). Dotted lines mark the post’s periods; the dashed line is its last month.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Model against ONS</caption>
+        <thead>
+          <tr><th>Measure</th><th>Post</th><th>Price paid</th><th>£/m² incl. stamp duty</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Model growth, December 2023</td><td class="n post">≈ −6.3%</td><td class="n">−6.5%</td><td class="n">−3.6%</td></tr>
+          <tr><td>ONS growth, December 2023</td><td class="n post">≈ −2.7%</td><td class="n">−3.2%</td><td class="n">−3.2%</td></tr>
+          <tr><td>Correlation with ONS, Mar 2012 – Sep 2025</td><td class="n post">–</td><td class="n">0.88</td><td class="n">0.87</td></tr>
+          <tr><td>Mean absolute gap to ONS</td><td class="n post">–</td><td class="n">1.7 pp</td><td class="n">1.7 pp</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c2-h">
+    <div class="head">
+      <p class="eyebrow">Chart 2</p>
+      <h2 id="c2-h">The pandemic revaluation of houses persisted</h2>
+      <p class="prose">House-over-flat premia jump in 2021, hold through the unwind, and rise again from 2025. On log price paid the levels run 0.01 to 0.04 above the post’s, and the changes match closely. On price per square metre including stamp duty, the same model gives premia within 0.02 of the post’s levels, with the same shape.</p>
+    </div>
+    <figure>
+      <img src="Figures/House%20over%20flat%20premia.png" width="2400" height="1736" alt="Two panels of house-over-flat premia from January 2020 to September 2026 with 95 per cent intervals. On log price paid, detached rises from 0.40 to 0.47 in 2021 and 0.54 by September 2026, semi-detached from 0.23 to 0.36 and terraced from 0.10 to 0.23. The per-square-metre panel shows the same shape slightly lower, with detached at 0.51 by September 2026.">
+      <figcaption>Coefficients on detached, semi-detached and terraced houses relative to otherwise similar flats, log points, 3-month averages with 95% intervals. Both panels share one vertical scale.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>House-over-flat premia, log points (3-month averages)</caption>
+        <thead>
+          <tr><th>Type</th><th>Jan 2020</th><th>Dec 2021</th><th>Sep 2025</th><th>Sep 2026</th><th>Change to Sep 2025</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="6">Detached</th></tr>
+          <tr class="post"><td>Post</td><td class="n">0.365</td><td class="n">0.43</td><td class="n">0.46</td><td class="n">–</td><td class="n">+0.095</td></tr>
+          <tr><td>Price paid</td><td class="n">0.397</td><td class="n">0.471</td><td class="n">0.498</td><td class="n">0.538</td><td class="n">+0.101</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">0.360</td><td class="n">0.429</td><td class="n">0.462</td><td class="n">0.511</td><td class="n">+0.102</td></tr>
+          <tr class="group"><th colspan="6">Semi-detached</th></tr>
+          <tr class="post"><td>Post</td><td class="n">0.205</td><td class="n">0.255</td><td class="n">0.305</td><td class="n">–</td><td class="n">+0.100</td></tr>
+          <tr><td>Price paid</td><td class="n">0.229</td><td class="n">0.282</td><td class="n">0.329</td><td class="n">0.361</td><td class="n">+0.100</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">0.217</td><td class="n">0.271</td><td class="n">0.320</td><td class="n">0.355</td><td class="n">+0.103</td></tr>
+          <tr class="group"><th colspan="6">Terraced</th></tr>
+          <tr class="post"><td>Post</td><td class="n">0.085</td><td class="n">0.135</td><td class="n">0.19</td><td class="n">–</td><td class="n">+0.105</td></tr>
+          <tr><td>Price paid</td><td class="n">0.105</td><td class="n">0.152</td><td class="n">0.203</td><td class="n">0.233</td><td class="n">+0.098</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">0.096</td><td class="n">0.142</td><td class="n">0.198</td><td class="n">0.229</td><td class="n">+0.102</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c3-h">
+    <div class="head">
+      <p class="eyebrow">Chart 3</p>
+      <h2 id="c3-h">London’s relative weakness predates the pandemic</h2>
+      <p class="prose">Every region’s gap to London narrows from 2016, most in the North West and Wales and least in the South East and North East, close to the post’s order. The levels are 1.6 to 1.9 times the post’s. These gaps compare whole Local Authorities like for like, while the post’s region estimates probably sit beside a classification of Local Authorities, as in FSP 49, which takes up much of London’s premium.</p>
+      <p class="aside">This is what the travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, predicts. Relative growth starts in the highest-priced segments and moves predominantly down the price distribution, and regions follow in order of price. London, the most expensive region, grows fastest early in a cycle and falls behind once the wave has moved below it. In this cycle the fastest growth started at the top from 2010 and has since moved down to the lowest decile.</p>
+    </div>
+    <figure>
+      <img src="Figures/Regional%20gap%20to%20London.png" width="2400" height="1736" alt="Two panels of each region's price gap to London from 2016 to September 2026. All gaps narrow over time. The South East is closest to London at about minus 0.65, and the North East furthest at about minus 1.4 by 2026.">
+      <figcaption>Each region’s effect minus London’s, log points, 3-month averages. Labels at the right are the regions’ short names. Both panels share one vertical scale.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Gap to London: level in January 2016 and change to September 2025, log points</caption>
+        <thead>
+          <tr><th>Region</th><th>2016, price paid</th><th>2016, post</th><th>Change, price paid</th><th>Change, post</th><th>Change, £/m²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>North West</td><td class="n">−1.384</td><td class="n post">−0.87</td><td class="n">+0.213</td><td class="n post">+0.18</td><td class="n">+0.220</td></tr>
+          <tr><td>Wales</td><td class="n">−1.465</td><td class="n post">−0.85</td><td class="n">+0.206</td><td class="n post">+0.18</td><td class="n">+0.212</td></tr>
+          <tr><td>East Midlands</td><td class="n">−1.340</td><td class="n post">−0.86</td><td class="n">+0.161</td><td class="n post">+0.14</td><td class="n">+0.170</td></tr>
+          <tr><td>West Midlands</td><td class="n">−1.225</td><td class="n post">−0.75</td><td class="n">+0.159</td><td class="n post">+0.135</td><td class="n">+0.170</td></tr>
+          <tr><td>Yorkshire and The Humber</td><td class="n">−1.379</td><td class="n post">−0.83</td><td class="n">+0.148</td><td class="n post">+0.11</td><td class="n">+0.156</td></tr>
+          <tr><td>South West</td><td class="n">−0.992</td><td class="n post">−0.51</td><td class="n">+0.108</td><td class="n post">+0.10</td><td class="n">+0.116</td></tr>
+          <tr><td>East of England</td><td class="n">−0.866</td><td class="n post">−0.475</td><td class="n">+0.079</td><td class="n post">+0.07</td><td class="n">+0.083</td></tr>
+          <tr><td>North East</td><td class="n">−1.528</td><td class="n post">−0.87</td><td class="n">+0.075</td><td class="n post">+0.03</td><td class="n">+0.079</td></tr>
+          <tr><td>South East</td><td class="n">−0.701</td><td class="n post">−0.40</td><td class="n">+0.043</td><td class="n post">+0.045</td><td class="n">+0.048</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="c4-h">
+    <div class="head">
+      <p class="eyebrow">Chart 4</p>
+      <h2 id="c4-h">What drove growth in each phase</h2>
+      <p class="prose">The pandemic boom came from both the prices of property type and location and the mix of sales. On log price paid the unwind’s fall was almost all transaction mix, as in the post. The 2025 recovery is weaker than the post found, perhaps because its 2025 data were less complete; the post itself warns about late registrations. Per square metre including stamp duty, the boom is smaller, the unwind shallower and the mix effect much weaker, since a change in the size of the homes sold moves the average price far more than the average price per square metre.</p>
+    </div>
+    <figure>
+      <img src="Figures/Growth%20decomposition.png" width="2400" height="1736" alt="Stacked bar chart of contributions to average annual growth in four periods for the two dependent variables. On log price paid: pandemic boom 8.5 per cent, unwind minus 2.2 per cent driven by transaction mix, recovery 2.3 per cent, and October 2025 to September 2026 0.4 per cent, where a large positive property type and location bar offsets a large negative other-factors bar. Per square metre including stamp duty: 6.9, minus 0.8, 3.0 and 0.3 per cent.">
+      <figcaption>Average growth on a year earlier, per cent, split into contributions in percentage points. Points and labels show total growth.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Average annual growth (%) and contributions (percentage points)</caption>
+        <thead>
+          <tr><th>Period</th><th>Total</th><th>Type &amp; location</th><th>Transaction mix</th><th>Other factors</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="5">Pandemic boom, Jan 2020 – Dec 2022</th></tr>
+          <tr class="post"><td>Post</td><td class="n">8.1</td><td class="n">4.4</td><td class="n">1.4</td><td class="n">2.3</td></tr>
+          <tr><td>Price paid</td><td class="n">8.5</td><td class="n">3.8</td><td class="n">2.1</td><td class="n">2.6</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">6.9</td><td class="n">3.7</td><td class="n">0.7</td><td class="n">2.5</td></tr>
+          <tr class="group"><th colspan="5">Unwind, Jan 2023 – Dec 2024</th></tr>
+          <tr class="post"><td>Post</td><td class="n">−1.8</td><td class="n">0.4</td><td class="n">−2.1</td><td class="n">−0.1</td></tr>
+          <tr class="key"><td>Price paid</td><td class="n">−2.2</td><td class="n">0.7</td><td class="n">−2.4</td><td class="n">−0.5</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">−0.8</td><td class="n">0.8</td><td class="n">−0.6</td><td class="n">−1.0</td></tr>
+          <tr class="group"><th colspan="5">Recovery, Jan – Sep 2025</th></tr>
+          <tr class="post"><td>Post</td><td class="n">3.7</td><td class="n">3.0</td><td class="n">1.6</td><td class="n">−0.9</td></tr>
+          <tr><td>Price paid</td><td class="n">2.3</td><td class="n">1.4</td><td class="n">0.8</td><td class="n">0.2</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">3.0</td><td class="n">1.3</td><td class="n">0.8</td><td class="n">0.9</td></tr>
+          <tr class="group"><th colspan="5">Oct 2025 – Sep 2026, beyond the post’s data</th></tr>
+          <tr><td>Price paid</td><td class="n">0.4</td><td class="n">5.0</td><td class="n">0.2</td><td class="n">−4.9</td></tr>
+          <tr><td>£/m² incl. stamp duty</td><td class="n">0.3</td><td class="n">5.1</td><td class="n">−0.4</td><td class="n">−4.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Components may not add to the total because of rounding. Pricing the previous month’s sales instead of the previous year’s turns the unwind into +0.2% with no mix effect, so the post, like FSP 49, weights by the previous year’s sales.</p>
+  </section>
+
+  <section aria-labelledby="beyond-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="beyond-h">London flats fell while houses elsewhere rose</h2>
+      <p class="prose">The large offsetting bars after September 2025 are real. The reference property in the decomposition is a London flat, so a fall in London flat prices counts as “other factors” and every other segment’s rise relative to it counts as “type and location”. Priced like for like, houses outside London grew faster than London flats in every phase, by the widest margin in the latest months.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Like-for-like growth on a year earlier, average per period (%)</caption>
+        <thead>
+          <tr><th>Period</th><th>Houses outside London</th><th>London flats</th><th>Houses outside London, £/m²</th><th>London flats, £/m²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pandemic boom, Jan 2020 – Dec 2022</td><td class="n">7.2</td><td class="n">2.1</td><td class="n">7.4</td><td class="n">1.9</td></tr>
+          <tr><td>Unwind, Jan 2023 – Dec 2024</td><td class="n">0.4</td><td class="n">−0.3</td><td class="n">0.0</td><td class="n">−0.6</td></tr>
+          <tr><td>Recovery, Jan – Sep 2025</td><td class="n">1.9</td><td class="n">−0.4</td><td class="n">2.7</td><td class="n">0.3</td></tr>
+          <tr class="key"><td>Oct 2025 – Sep 2026, beyond the post’s data</td><td class="n">1.2</td><td class="n">−5.1</td><td class="n">2.1</td><td class="n">−4.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <div class="head">
+      <h2 id="checks-h">Checks and caveats</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>Checks that passed</h3>
+        <ul class="points">
+          <li>Both versions use the same 13.12 million sales and the same regressors. The model’s extra variables were added to the dataset’s file without changing any of its existing values.</li>
+          <li>The fast within-local-authority estimator reproduces <code>lm()</code> with Local Authority dummies to 3 × 10⁻¹² in a test month.</li>
+          <li>The decomposition’s three parts add up to total growth in every month.</li>
+          <li>Adjusted R² is 0.80 to 0.84 a month on log price paid and 0.69 to 0.78 on log price per square metre.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Caveats</h3>
+        <ul class="points">
+          <li>The post publishes no tables, so its Chart 1 to 3 values are approximate readings of its charts.</li>
+          <li>Regional gap levels differ from the post’s by construction; compare their changes.</li>
+          <li>The per-square-metre version includes stamp duty, so the stamp duty holiday of 2020–21 and the April 2025 changes show up in it.</li>
+          <li>Only the most recent months, in 2026, can still move a little with late registrations, especially of new builds.</li>
+          <li>Each data release revises older records slightly, so every number here can move a little with an update.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>House prices after the pandemic.R</code> (about 2 minutes). Sources: HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026) for the 2021 Output Area Classification; <a href="https://www.gov.uk/government/statistical-data-sets/uk-house-price-index-data-downloads-september-2026">UK House Price Index, September 2026 release</a>.</p>
+    <p>Original post: Sanchez Pelayo and Harper, <a href="https://bankunderground.co.uk/2026/11/12/house-prices-after-the-pandemic-what-persisted-and-what-changed/">Bank Underground, 12 November 2026</a>. Views in Bank Underground posts are their authors’ own.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>

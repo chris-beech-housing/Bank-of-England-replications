@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>History dependence in the housing market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  img { max-width: 100%; }
+  /* Layout: one 1040px column, with text, figures and tables all full width; a findings grid under the header; numbers in a mono face, aligned in columns */
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #16202c;
+    --muted: #586375;
+    --line: #d8dee7;
+    --accent: #1f5fae;
+    --accent-soft: #e6eef9;
+    --plate: #ffffff;
+    --up: #1c7653;
+    --down: #ad4528;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151c;
+      --surface: #171e27;
+      --ink: #e4e9f0;
+      --muted: #9aa5b5;
+      --line: #29323f;
+      --accent: #86b5f0;
+      --accent-soft: #1a2739;
+      --plate: #ffffff;
+      --up: #5fc69a;
+      --down: #f08d6c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --ink: #e4e9f0;
+    --muted: #9aa5b5;
+    --line: #29323f;
+    --accent: #86b5f0;
+    --accent-soft: #1a2739;
+    --plate: #ffffff;
+    --up: #5fc69a;
+    --down: #f08d6c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 56px;
+  }
+  .prose > * + * { margin-top: 0.9em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; font-weight: 600; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { font-size: 1.15rem; color: var(--ink); }
+  .note { color: var(--muted); font-size: 0.92rem; }
+
+  header.intro { display: grid; gap: 18px; }
+  .disclaimer, .aside {
+    border-left: 3px solid var(--accent);
+    padding: 2px 0 2px 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .findings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .finding { background: var(--surface); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; box-sizing: border-box; flex: 1 1 220px; }
+  .finding .figure {
+    font-family: var(--font-data);
+    font-size: 1.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .finding p { font-size: 0.93rem; }
+  .finding .label { font-weight: 600; font-size: 0.95rem; }
+
+  section { display: grid; gap: 20px; }
+  section > .head { display: grid; gap: 8px; }
+
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: var(--plate);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  caption {
+    text-align: left;
+    padding: 12px 14px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  th, td { padding: 8px 14px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: var(--font-data);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { font-family: var(--font-data); }
+  tr.post td { color: var(--muted); }
+  td.post { color: var(--muted); }
+  tr.group-start td { border-top: 2px solid var(--muted); }
+  tr.group th {
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tr.key td { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .two-col > * { min-width: 0; }
+  ul.points { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  dl.method { margin: 0; display: grid; grid-template-columns: minmax(120px, 190px) 1fr; border-top: 1px solid var(--line); }
+  dl.method dt, dl.method dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.method dt { font-weight: 600; padding-right: 16px; }
+  dl.method dd { color: var(--ink); min-width: 0; }
+  @media (max-width: 560px) {
+    dl.method { grid-template-columns: 1fr; }
+    dl.method dt { border-bottom: 0; padding-bottom: 0; }
+  }
+  .equation {
+    font-family: var(--font-data);
+    font-size: 0.86rem;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .copyright { display: grid; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+  th.l, td.l { text-align: left; }
+  code { font-family: var(--font-data); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">Replication · Bank Underground post of 20 January 2017</p>
+    <h1>History dependence in the housing market</h1>
+    <div class="prose">
+      <p class="lede">The <a href="https://bankunderground.co.uk/2017/01/20/history-dependence-in-the-housing-market/">Bank Underground post of this title</a>, by Philippe Bracke and Silvana Tenreyro, finds that owners who bought when local prices were high sell for more and sell less often. This page re-runs its Figure 1 on an independent EPC-matched sample: 24.7 million sales in England and Wales from 1995, of which 6.1 million are repeat sales up to 2014, the post’s last year. The post’s model is fitted to log price paid, as in the post, and to log price per square metre including stamp duty. It is also fitted once to all Price Paid sales, to check the EPC match.</p>
+    </div>
+    <p class="disclaimer">An independent replication, not produced by or affiliated with the Bank of England. The post’s values are read off its Figure 1, to about ±0.2 for prices and ±0.05 for selling. The data run to September 2026; October 2026, the latest month in the Price Paid release, is left out as incomplete. The regressions use full years, up to 2025.</p>
+  </header>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h" class="eyebrow" style="font-family: var(--font-data); font-size: 0.78rem; font-weight: 500;">What the replication finds</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="figure">+2.5%</div>
+        <p class="label">Owners facing a loss hold out for more, as in the post</p>
+        <p>The price premium for an expected loss of 15–25% on price paid, against a seller at break-even. The post: +2.4%. These owners’ chance of selling also falls by 0.9 points a year (the post: 0.8).</p>
+      </div>
+      <div class="finding">
+        <div class="figure">−2.3%</div>
+        <p class="label">The discount for gains is a quarter of the post’s</p>
+        <p>The price at expected gains of 45–55%. The post: −9.4%. The discount fades to zero beyond 100, as the working paper’s 2018 revision also found when it left out property fixed effects.</p>
+      </div>
+      <div class="finding">
+        <div class="figure">7.7% → 3.3%</div>
+        <p class="label">All sales give the working paper’s selling rates</p>
+        <p>The annual chance of selling in 2001–07 and in 2008–14, exactly the 2018 working paper’s figures. History dependence explains 0.3 points of the 4.4-point fall (the post: 0.4 of 4).</p>
+      </div>
+      <div class="finding">
+        <div class="figure">+0.4%</div>
+        <p class="label">Among places of similar price, the loss premium mostly goes</p>
+        <p>The price premium for 15–25% losses when owners are compared only within places of similar price, against +2.2% across all places. It is no longer significant. The selling effects halve but stay significant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-h">
+    <div class="head">
+      <h2 id="method-h">What was run</h2>
+      <p class="prose">The model follows the post and the Staff Working Paper behind it, <a href="https://www.bankofengland.co.uk/working-paper/2016/history-dependence-in-the-housing-market">Bracke and Tenreyro (2016, revised 2018)</a>. Each estimate compares sellers of similar homes in the same Local Authority, year and property type, whose owners bought at different times.</p>
+    </div>
+    <dl class="method">
+      <dt>Sample</dt>
+      <dd>Land Registry Price Paid sales (category A), each matched to one EPC: the 24.7 million sales in the price per square metre dataset. They were rebuilt with their addresses from the matching database, using the pipeline’s own steps, and equal the dataset in every year and Local Authority. As in the working paper, a property is a postcode, house number or name, flat, street and property type.</dd>
+      <dt>Expected gain</dt>
+      <dd>The rise in the Local Authority’s house price index since the purchase, in log points, grouped in the post’s bins of 10 (from −25 to −15 up to 115 to 125). The index is an annual repeat-sales index for each of the 317 Local Authorities, fitted for each dependent variable and each period.</dd>
+      <dt>Price model</dt>
+      <dd>Each repeat sale’s log price on the gain bins, the previous price adjusted for the year bought, and dummies for the years since purchase, with Local Authority × sale year × property type fixed effects. 6.1 million repeat sales from 1995 to 2014.</dd>
+      <dt>Selling model</dt>
+      <dd>Owner-years of a 1-in-10 sample of properties: a row for each year after a sale, scored 100 if the home sells that year. The same regressors, in a linear probability model. 9.7 million owner-years from 1995 to 2014.</dd>
+      <dt>Dependent variables</dt>
+      <dd><strong>Price paid:</strong> log price paid, as in the post. <strong>£/m² incl. stamp duty:</strong> log price per square metre including stamp duty, the measure of the <a href="https://github.com/chris-beech-housing/Land-Registry-PPD-EPC-price-per-square-metre">Land Registry–EPC price per square metre dataset</a>.</dd>
+      <dt>Specifications</dt>
+      <dd><strong>A</strong> uses the post’s controls. <strong>B</strong> adds the EPC’s habitable rooms and floor area, their change since purchase, the Output Area Classification group, new build at purchase, leasehold, and the quarters of purchase and sale. <strong>C–F</strong> replace the years since purchase with effects for each pair of purchase and sale years. These are national in C (the 2018 working paper’s control), separate for each Local Authority price decile in D, separate for each price decile within the Local Authority in E, and both in F.</dd>
+      <dt>Inference</dt>
+      <dd>Standard errors are clustered by Local Authority, and intervals are 95%. Every regression is solved exactly, with sparse algebra.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="f1-h">
+    <div class="head">
+      <p class="eyebrow">Figure 1</p>
+      <h2 id="f1-h">Losses replicate; the discount for gains is a quarter of the post’s</h2>
+      <p class="prose">Owners facing an expected loss sell for more and less often, by almost exactly the post’s amounts in all three versions. Owners with gains sell for less, as in the post. But the discount reaches only 2.2–2.4% at gains of 45–55, against the post’s 9.4%, and it fades to zero beyond 100. The working paper’s 2018 revision adds property fixed effects and finds a discount of 4% at gains of 35–45; it reports the same fading when it drops them. The chance of selling rises with gains up to about 40 and then falls, as in the post. In all Price Paid sales this hump is about two-thirds the size of the post’s.</p>
+    </div>
+    <figure>
+      <img src="Figures/History%20dependence%20Figure%201.png" width="2400" height="1736" alt="Two panels against expected gain from minus 20 to 120 log points, with the post's estimates and three replications. Sale price: losses give a premium of about 2.4 per cent in the post and in the replications; gains give the post a discount that deepens to minus 12 per cent, while the replications' discount peaks near minus 2.4 per cent at 50 and returns to zero beyond 100. Chance of selling: losses lower it by about 0.9 points in all four, and gains raise it to a peak at 30 to 40, of 1.5 points in the post and 0.7 to 1.0 in the replications, before it falls; it turns negative beyond 70 in the EPC-matched sales.">
+      <figcaption>Effects against a seller at break-even (gain −5 to 5, the open circle). The post’s values are read off its Figure 1. The lines show 95% intervals, clustered by Local Authority; 1995–2014, specification A.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Selected bins, against a seller at break-even, 1995–2014</caption>
+        <thead>
+          <tr><th>Expected gain (log points)</th><th>Post</th><th>All sales, price paid</th><th>EPC-matched, price paid</th><th>EPC-matched, £/m²</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="5">Sale price (%)</th></tr>
+          <tr><td>−25 to −15</td><td class="n post">+2.4</td><td class="n">+2.4</td><td class="n">+2.5</td><td class="n">+2.0</td></tr>
+          <tr><td>−15 to −5</td><td class="n post">+0.8</td><td class="n">+1.5</td><td class="n">+1.4</td><td class="n">+1.0</td></tr>
+          <tr><td>5 to 15</td><td class="n post">−3.3</td><td class="n">−1.2</td><td class="n">−1.2</td><td class="n">−1.0</td></tr>
+          <tr><td>25 to 35</td><td class="n post">−7.8</td><td class="n">−2.3</td><td class="n">−2.2</td><td class="n">−1.9</td></tr>
+          <tr><td>45 to 55</td><td class="n post">−9.4</td><td class="n">−2.4</td><td class="n">−2.3</td><td class="n">−2.2</td></tr>
+          <tr><td>85 to 95</td><td class="n post">−10.7</td><td class="n">−1.1</td><td class="n">−1.0</td><td class="n">−1.1</td></tr>
+          <tr><td>115 to 125</td><td class="n post">−12.3</td><td class="n">+0.2</td><td class="n">+0.3</td><td class="n">−0.3</td></tr>
+          <tr class="group"><th colspan="5">Chance of selling in a year (percentage points)</th></tr>
+          <tr><td>−25 to −15</td><td class="n post">−0.80</td><td class="n">−0.94</td><td class="n">−0.94</td><td class="n">−0.86</td></tr>
+          <tr><td>−15 to −5</td><td class="n post">−0.41</td><td class="n">−0.62</td><td class="n">−0.49</td><td class="n">−0.47</td></tr>
+          <tr><td>5 to 15</td><td class="n post">+0.12</td><td class="n">+0.11</td><td class="n">−0.10</td><td class="n">−0.10</td></tr>
+          <tr><td>25 to 35</td><td class="n post">+1.42</td><td class="n">+0.97</td><td class="n">+0.75</td><td class="n">+0.75</td></tr>
+          <tr><td>45 to 55</td><td class="n post">+1.42</td><td class="n">+0.90</td><td class="n">+0.53</td><td class="n">+0.53</td></tr>
+          <tr><td>85 to 95</td><td class="n post">+0.41</td><td class="n">−0.02</td><td class="n">−0.80</td><td class="n">−0.81</td></tr>
+          <tr><td>115 to 125</td><td class="n post">−0.07</td><td class="n">−0.47</td><td class="n">−1.63</td><td class="n">−1.69</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="epc-h">
+    <div class="head">
+      <p class="eyebrow">The sample</p>
+      <h2 id="epc-h">The EPC match keeps the homes that trade</h2>
+      <p class="prose">EPCs exist only for homes sold, let or built since 2008. A home whose owner has stayed put since then has none, so it drops out of the EPC-matched sample. The owner-years that remain sell more often, most of all among long-held homes with large gains. All Price Paid sales, the post’s own data, give exactly the 2018 working paper’s selling rates, while the EPC-matched panel’s are about 1 point higher. Its selling estimates run 0.2–0.4 points below those for all sales up to gains of about 50, then fall away to −1.7 points at 115–125, against −0.5 in all sales. The price estimates barely differ.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Annual chance of selling (%), and the part of its fall that history dependence explains (percentage points)</caption>
+        <thead>
+          <tr><th>Source</th><th>2001–07</th><th>2008–14</th><th>Change</th><th>History dependence</th></tr>
+        </thead>
+        <tbody>
+          <tr class="post"><td>Post</td><td class="n">7</td><td class="n">3</td><td class="n">−4</td><td class="n">−0.4</td></tr>
+          <tr class="post"><td>2018 working paper</td><td class="n">7.7</td><td class="n">3.3</td><td class="n">−4.4</td><td class="n">−1.4</td></tr>
+          <tr class="key"><td>All Price Paid sales, price paid</td><td class="n">7.70</td><td class="n">3.29</td><td class="n">−4.41</td><td class="n">−0.30</td></tr>
+          <tr><td>EPC-matched sales, £/m² incl. stamp duty</td><td class="n">8.51</td><td class="n">4.24</td><td class="n">−4.26</td><td class="n">−0.15</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="f3-h">
+    <div class="head">
+      <p class="eyebrow">Figure 3</p>
+      <h2 id="f3-h">The crash moved owners from gains to break-even and losses</h2>
+      <p class="prose">As in the post, no owner faced a loss in 2001–07. In 2008–14 one owner in eight did and one in five was at break-even, and the share with gains of 25 to 75 halved, from 43% to 20%. The post’s back-of-the-envelope weights the change in each bin’s share by that bin’s selling coefficient. In all sales, history dependence explains 0.3 points of the 4.4-point fall in the annual chance of selling. That is close to the post’s 0.4 of 4, and well short of the 2018 working paper’s 1.4. By 2015–25 gains had returned and losses were down to 1% of owner-years; history dependence accounts for 0.23 points of the 0.35-point rise in the chance of selling.</p>
+    </div>
+    <figure>
+      <img src="Figures/History%20dependence%20gains.png" width="2400" height="1736" alt="Two panels of bar charts showing the share of owner-years by expected gain in three periods. In 2001 to 2007 almost no owner-years are at a loss and the shares spread from 10 to 120. In 2008 to 2014 about 20 per cent sit at break-even and 11 per cent at losses of 5 to 15, with fewer gains of 25 to 75. In 2015 to 2025 the distribution has moved back towards gains of 10 to 50. Both samples look alike.">
+      <figcaption>The share of owner-years in each bin of expected gain, for a 1-in-10 sample of properties. 2001–07 and 2008–14 use the indices up to 2014, as the post does; 2015–25 uses those up to 2025.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="controls-h">
+    <div class="head">
+      <p class="eyebrow">Rooms and other factors</p>
+      <h2 id="controls-h">The EPC’s rooms and floor area change little</h2>
+      <p class="prose">Specification B adds habitable rooms and floor area, and their change since purchase, which picks up extensions. It also adds the area’s Output Area Classification group, new build at purchase, leasehold, and the quarters of purchase and sale. On price paid, the premium for 15–25% losses falls from 2.5% to 1.8%; on price per square metre it falls from 2.0% to 1.7%. The other estimates move by a few tenths at most. The previous price, adjusted for the year bought, already carries most of what the EPC adds about a home.</p>
+    </div>
+    <figure>
+      <img src="Figures/History%20dependence%20controls.png" width="2400" height="1736" alt="A two by two grid of panels, price paid and price per square metre by sale price and chance of selling, comparing the post's controls with rooms, floor area and other factors added. The two sets of estimates nearly overlap. The loss premium on price paid falls from 2.5 to 1.8 per cent at losses of 15 to 25.">
+      <figcaption>Specifications A and B, EPC-matched sales, 1995–2014, with 95% intervals.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="wave-h">
+    <div class="head">
+      <p class="eyebrow">The price-decile test</p>
+      <h2 id="wave-h">Among places of similar price, most of the price premium for losses goes</h2>
+      <p class="prose">Within a Local Authority and year, an owner’s expected gain depends only on when they bought. So the effect of a gain is identified by how differently Local Authorities’ prices moved between the same purchase and sale years. Places at a similar price move through the housing cycle together, as the travelling wave paper, <a href="https://github.com/chris-beech-housing/Housing-Cycle-Travelling-Wave">The housing cycle as a travelling wave of relative growth through the price distribution</a>, describes. Specification D ranks Local Authorities by their 1995–96 price per square metre, cuts them into deciles, and gives each decile its own purchase-year × sale-year effects, so only the differences between places of similar price are left.</p>
+      <p class="prose">Compared with the same model with national effects (C), the price premium for 15–25% losses falls from 2.2% to 0.4% and is no longer significant. The selling effects halve but stay significant. The discount for gains holds at about 2.2% for gains of 35–45 and deepens for larger gains. Effects for price deciles within each Local Authority (E) change little, and nothing at all for selling, because those deciles split every Local Authority in the same proportions.</p>
+      <p class="aside">Comparing only places of similar price removes most of the price response to losses, so much of what looked like owners holding out for a better price comes from comparing places at different points in the cycle. Two effects survive that the wave does not explain: owners facing a loss are less likely to sell, and owners with large gains accept lower prices.</p>
+    </div>
+    <figure>
+      <img src="Figures/History%20dependence%20price%20deciles.png" width="2400" height="1736" alt="A two by two grid of panels comparing specifications B to F for price paid and price per square metre. With Local Authority price deciles (D, and F, which includes them), the price premium for losses of 15 to 25 falls to near zero, while the discount for gains deepens steadily to about minus 5 per cent at 120. For selling, D and F roughly halve both the fall for losses and the rise for gains. Specification E sits on top of C, especially for selling.">
+      <figcaption>Specifications B to F, EPC-matched sales, 1995–2014, with 95% intervals. Local Authority price decile: by the authorities’ mean £/m² incl. stamp duty in 1995–96. Price decile within the Local Authority: by the purchase’s £/m² incl. stamp duty among that authority’s sales that year.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption>Selected estimates by specification, price paid, 1995–2014 (95% half-widths for D)</caption>
+        <thead>
+          <tr><th>Specification</th><th>Price, losses 15–25 (%)</th><th>Price, gains 35–45 (%)</th><th>Selling, losses 15–25 (pp)</th><th>Selling, gains 35–45 (pp)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="post"><td>Post</td><td class="n">+2.4</td><td class="n">−8.7</td><td class="n">−0.80</td><td class="n">+1.52</td></tr>
+          <tr><td>A: the post’s controls</td><td class="n">+2.5</td><td class="n">−2.3</td><td class="n">−0.94</td><td class="n">+0.68</td></tr>
+          <tr><td>B: + rooms, floor area and other factors</td><td class="n">+1.8</td><td class="n">−2.0</td><td class="n">−0.97</td><td class="n">+0.73</td></tr>
+          <tr><td>C: + purchase year × sale year</td><td class="n">+2.2</td><td class="n">−2.3</td><td class="n">−1.37</td><td class="n">+1.31</td></tr>
+          <tr class="key"><td>D: + Local Authority price decile × purchase year × sale year</td><td class="n">+0.4 ± 0.6</td><td class="n">−2.2 ± 0.4</td><td class="n">−0.63 ± 0.21</td><td class="n">+0.40 ± 0.26</td></tr>
+          <tr><td>E: + price decile within the Local Authority × purchase year × sale year</td><td class="n">+1.6</td><td class="n">−2.5</td><td class="n">−1.37</td><td class="n">+1.31</td></tr>
+          <tr><td>F: both D and E</td><td class="n">+0.0</td><td class="n">−2.3</td><td class="n">−0.63</td><td class="n">+0.40</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note prose">Price per square metre including stamp duty gives the same estimates to within 0.15.</p>
+  </section>
+
+  <section aria-labelledby="beyond-h">
+    <div class="head">
+      <p class="eyebrow">Beyond the post’s data</p>
+      <h2 id="beyond-h">Since 2014 the selling hump has gone, and the loss premium has held</h2>
+      <p class="prose">Adding 2015–2025 nearly doubles the repeat sales, to 11.6 million, and fills the bins beyond 125. With rooms and other factors (B), the price premium for 15–25% losses holds at 1.9%, and the discount at gains of 35–45 shrinks to 1.3%. The selling hump disappears: owners with gains of 35–45 are no more likely to sell than those at break-even. Owners with the largest gains, who bought longest ago, sell less often: −1.9 points at gains of 115–125. Among places of similar price (D), the loss effects stay significant, at +1.1% on price and −0.8 points on the chance of selling.</p>
+    </div>
+    <figure>
+      <img src="Figures/History%20dependence%20beyond%20the%20post.png" width="2400" height="1736" alt="A two by two grid of panels for sales from 1995 to 2014 and from 1995 to 2025, with bins from losses beyond 25 up to gains of 195 or more. Sale price: losses keep a premium of about 2 per cent; the discount for gains is about 1 per cent from 1995 to 2025 and becomes a small premium beyond 110. Chance of selling: for 1995 to 2025 there is no hump, only a steady fall with gains, to about minus 4 points for the largest gains.">
+      <figcaption>Specification B, EPC-matched sales. The end bins group losses beyond 25 and gains of 195 or more.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <div class="head">
+      <h2 id="checks-h">Checks and caveats</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>Checks that passed</h3>
+        <ul class="points">
+          <li>The rebuilt sales equal the price per square metre dataset in all 10,144 year × Local Authority cells, in count and in price per square metre (to 10⁻¹⁴).</li>
+          <li>All Price Paid sales give the 2018 working paper’s selling rates exactly: 7.7% in 2001–07 and 3.3% in 2008–14.</li>
+          <li>None of the 52 regressions needed regularising: every one solved exactly. Each specification was also run on simulated data.</li>
+          <li>Price paid and price per square metre give the same estimates to within 0.15 in every test.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Caveats</h3>
+        <ul class="points">
+          <li>The post’s values are approximate readings of its chart.</li>
+          <li>The post does not publish its index or exact controls. This replication uses a repeat-sales index and the controls the post describes.</li>
+          <li>The EPC match leaves out homes not sold or let since 2008. This raises selling rates and lowers the selling estimates for large gains.</li>
+          <li>Expected gains use Local Authority indices, so a home’s own gain can differ.</li>
+          <li>Each data release revises older records slightly, so every number here can move a little with an update.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Produced with the R script <code>History dependence in the housing market.R</code> (about 18 minutes). Sources: HM Land Registry Price Paid Data; Energy Performance Certificates; ONS Postcode Directory (August 2026).</p>
+    <p>Original post: Bracke and Tenreyro, <a href="https://bankunderground.co.uk/2017/01/20/history-dependence-in-the-housing-market/">Bank Underground, 20 January 2017</a>, and <a href="https://www.bankofengland.co.uk/working-paper/2016/history-dependence-in-the-housing-market">Staff Working Paper 630</a>. Views in Bank Underground posts are their authors’ own.</p>
+    <p>Anthropic’s Claude wrote the replications and this page under the author’s direction.</p>
+    <div class="copyright">
+      <p>© Christopher Beech, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 License</a>.</p>
+      <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.<br>
+      Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.<br>
+      Source: Office for National Statistics licensed under the Open Government Licence v.3.0.</p>
+    </div>
+  </footer>
+</main>
+
+</body>
+</html>
